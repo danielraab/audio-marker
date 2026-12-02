@@ -1,6 +1,6 @@
 ##### DEPENDENCIES
 
-FROM --platform=linux/amd64 node:20-alpine AS deps
+FROM --platform=linux/amd64 node:26-alpine3.24 AS deps
 RUN apk add --no-cache libc6-compat openssl ffmpeg
 WORKDIR /app
 
@@ -22,7 +22,7 @@ RUN \
 ##### AUDIOWAVEFORM BUILDER
 # Build audiowaveform from source since it's not available in Alpine repos
 
-FROM --platform=linux/amd64 alpine:3.19 AS audiowaveform-builder
+FROM --platform=linux/amd64 alpine:3.24 AS audiowaveform-builder
 RUN apk add --no-cache git make cmake gcc g++ libmad-dev libid3tag-dev libsndfile-dev \
     gd-dev boost-dev libgd libpng-dev zlib-dev
 RUN git clone https://github.com/bbc/audiowaveform.git /tmp/audiowaveform && \
@@ -35,7 +35,7 @@ RUN git clone https://github.com/bbc/audiowaveform.git /tmp/audiowaveform && \
 
 ##### BUILDER
 
-FROM --platform=linux/amd64 node:20-alpine AS builder
+FROM --platform=linux/amd64 node:26-alpine3.24 AS builder
 ARG GIT_VERSION_LABEL
 ARG NEXT_PUBLIC_SENTRY_DSN
 ARG NEXT_PUBLIC_ENVIRONMENT
@@ -55,7 +55,7 @@ RUN \
 
 ##### RUNNER
 
-FROM --platform=linux/amd64 node:20-alpine3.19 AS runner
+FROM --platform=linux/amd64 node:26-alpine3.24 AS runner
 # Install runtime dependencies for audiowaveform and ffmpeg
 RUN apk add --no-cache openssl ffmpeg libmad libid3tag libsndfile libgd libpng boost-libs
 WORKDIR /app
