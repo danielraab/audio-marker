@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **CI audit**: `pnpm audit` in the CI and Docker workflows now fails the pipeline on critical vulnerabilities; the full audit report is still shown without failing the build
 
+### Security
+
+- **Next.js 16.5.0**: Fixes two critical unauthenticated remote code execution vulnerabilities (`use cache` with typed arrays, Image Optimization API with SVG files), a Server Actions denial of service and several cache and information disclosure issues
+- **Sentry 10.78.0**: `@sentry/nextjs` fixes a critical middleware bypass via the tunnel route
+
 ### Fixed
 
 - **Dependabot**: The config had an empty `package-ecosystem` and checked nothing. It now updates npm, GitHub Actions and Docker weekly, with grouped minor/patch PRs and a 7-day cooldown for npm
