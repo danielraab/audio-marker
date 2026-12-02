@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-03
+
 ### Added
 
 - **Makefile**: `make setup`, `make test`, `make test-ci`, `make check`, `make lint` and `make typecheck` wrap the pnpm scripts; `make help` lists them
