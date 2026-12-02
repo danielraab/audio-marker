@@ -19,7 +19,7 @@ Always act as a senior developer which has clean code and clean architecutre pri
 
 ## workflow requirements
 
-- **OpenSpec proposal first** - every code change needs an OpenSpec proposal (use the `openspec-propose` skill) before implementation starts.
+- **OpenSpec proposal first** - every code change needs an OpenSpec proposal (use the `openspec-propose` skill) before implementation starts. Exception: pure dependency version changes (package.json, lockfile, overrides) without any source code changes need no proposal.
 - **Frontend design skill for UI** - every UI change must use the `frontend-design` skill.
 
 ## Testing instructions

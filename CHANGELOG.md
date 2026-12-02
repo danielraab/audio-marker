@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Node.js 26 LTS**: Docker image, CI workflows and `@types/node` move from Node 20 to Node 26; the Docker image and the `audiowaveform` build stage now use Alpine 3.24
 - **Dependabot**: npm, GitHub Actions and Docker update PRs are now assigned to `danielraab`
 - **CI audit**: `pnpm audit` in the CI and Docker workflows now fails the pipeline on critical vulnerabilities; the full audit report is still shown without failing the build
 
@@ -20,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Next.js 16.5.0**: Fixes two critical unauthenticated remote code execution vulnerabilities (`use cache` with typed arrays, Image Optimization API with SVG files), a Server Actions denial of service and several cache and information disclosure issues
 - **Sentry 10.78.0**: `@sentry/nextjs` fixes a critical middleware bypass via the tunnel route
+- **Tiptap 3.35**: `@tiptap/*` packages fix a Markdown attribute parsing ReDoS and pull in `prosemirror-view` with the paste-handling XSS fix
+- **Vite 8.4**: Fixes the `launch-editor` file existence check bypass on Windows
+- **Transitive dependencies**: pnpm overrides raise `effect` (^3.22.1), `brace-expansion` (^5.0.11), `markdown-it` (^15.0.3), `ws` (^8.23.0), `prosemirror-view` (^1.42.3) and `source-map-js` (^1.2.2) to their patched versions for ReDoS, DoS and XSS fixes
 
 ### Fixed
 
