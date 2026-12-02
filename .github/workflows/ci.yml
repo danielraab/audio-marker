@@ -66,29 +66,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run pnpm audit
+      - name: Audit report (non-blocking)
         continue-on-error: true
-        run: pnpm audit --audit-level=high
+        run: pnpm audit
 
-      - name: Check for known vulnerabilities
-        continue-on-error: true
-        run: |
-          echo "Checking for high and critical vulnerabilities..."
-          pnpm audit --json > audit-report.json || true
-
-          HIGH_VULNS=$(cat audit-report.json | jq '.metadata.vulnerabilities.high // 0')
-          CRITICAL_VULNS=$(cat audit-report.json | jq '.metadata.vulnerabilities.critical // 0')
-
-          echo "High vulnerabilities: $HIGH_VULNS"
-          echo "Critical vulnerabilities: $CRITICAL_VULNS"
-
-          if [ "$HIGH_VULNS" -gt 0 ] || [ "$CRITICAL_VULNS" -gt 0 ]; then
-            echo "::error::Found $HIGH_VULNS high and $CRITICAL_VULNS critical vulnerabilities"
-            echo "Run 'pnpm audit' locally to see details"
-            exit 1
-          fi
-
-          echo "✅ No high or critical vulnerabilities found"
+      - name: Audit (fail on critical)
+        run: pnpm audit --audit-level=critical
 
   build:
     name: Build Check
