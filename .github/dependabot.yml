@@ -3,6 +3,8 @@ version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
+    assignees:
+      - "danielraab"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -22,6 +24,8 @@ updates:
 
   - package-ecosystem: "github-actions"
     directory: "/"
+    assignees:
+      - "danielraab"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -33,6 +37,8 @@ updates:
 
   - package-ecosystem: "docker"
     directory: "/docker"
+    assignees:
+      - "danielraab"
     schedule:
       interval: "weekly"
       day: "monday"

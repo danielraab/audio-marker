@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Dependabot**: npm, GitHub Actions and Docker update PRs are now assigned to `danielraab`
 - **CI audit**: `pnpm audit` in the CI and Docker workflows now fails the pipeline on critical vulnerabilities; the full audit report is still shown without failing the build
 
 ### Security
