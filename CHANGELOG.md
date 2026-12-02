@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Makefile**: `make setup`, `make test`, `make test-ci`, `make check`, `make lint` and `make typecheck` wrap the pnpm scripts; `make help` lists them
+
+### Fixed
+
+- **Dependabot**: The config had an empty `package-ecosystem` and checked nothing. It now updates npm, GitHub Actions and Docker weekly, with grouped minor/patch PRs and a 7-day cooldown for npm
+
 ## [0.10.0] - 2026-10-19
 
 ### Added

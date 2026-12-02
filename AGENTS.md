@@ -17,18 +17,25 @@ Always act as a senior developer which has clean code and clean architecutre pri
 - **use comments with caution** - do not write obsolte or redundant comments
 - **Consistant and readable naming** - classes, variables, parameters and function should be named in a consitant and human readable way.
 
+## workflow requirements
+
+- **OpenSpec proposal first** - every code change needs an OpenSpec proposal (use the `openspec-propose` skill) before implementation starts.
+- **Frontend design skill for UI** - every UI change must use the `frontend-design` skill.
+
 ## Testing instructions
 
+- Use `make` targets for setup and tests (see `make help`): `make setup` installs dependencies, `make test` runs the tests, `make test-ci` runs the full CI suite (typecheck, lint, tests).
 - Find the CI plan in the .github/workflows folder.
 - Fix any test or type errors until the whole suite is green.
 - Add or update tests for the code you change, even if nobody asked.
-- From the package root you can just call `pnpm run check` for formating, linting, biome check and astro check.
-- After moving files or changing imports, run `pnpm run lint` to be sure Biome and TypeScript rules still pass.
+- From the package root you can just call `make check` for formatting, linting, Biome check and type check.
+- After moving files or changing imports, run `make lint` to be sure Biome and TypeScript rules still pass.
 
 ## PR and commit instructions
 
 - Create a own branch for your changes
-- Always run `pnpm run check` before asking for a commit.
+- All tests must pass locally (`make test-ci`) before creating a PR.
+- Always run `make check` before asking for a commit.
 - add changes to the changelog markdown file
 
 <!-- BEGIN:nextjs-agent-rules -->
