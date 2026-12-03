@@ -54,7 +54,7 @@ The Dockerfile declares `/app/data` as a `VOLUME`. If you don't mount a volume t
 | `DATABASE_URL` | SQLite database path | `file:/app/data/db.sqlite` |
 | `AUTH_URL` | Public application URL for authentication; also defines the passkey domain | `http://localhost:3000` |
 | `AUTH_PASSKEY_DISABLED` | Set to `true` to disable passkey sign-in | `false` |
-| `AUTH_SECRET` | Secret key for NextAuth.js | Required |
+| `AUTH_SECRET` | Secret key for signing sessions (Better Auth) | Required |
 | `AUTH_AUTHENTIK_ID` | Authentik OAuth client ID | Required |
 | `AUTH_AUTHENTIK_SECRET` | Authentik OAuth client secret | Required |
 | `AUTH_AUTHENTIK_ISSUER` | Authentik issuer URL | Required |
@@ -132,6 +132,19 @@ Database migrations are automatically executed when the container starts. The st
 2. Running Prisma migrations (`prisma migrate deploy`)
 3. Generating Prisma client
 4. Starting the application
+
+### Upgrading to the Better Auth release
+
+This release moves authentication from Auth.js to Better Auth and migrates the auth tables on startup.
+
+1. **Back up the database** before upgrading (see [Backup and Restore](#backup-and-restore)). The migration cannot be undone in place.
+2. Every user must have an email address. The migration stops if a user has none. Check this before upgrading:
+   ```bash
+   docker exec <container> node -e "const { DatabaseSync } = require('node:sqlite'); console.log(new DatabaseSync('/app/data/db.sqlite').prepare('SELECT id, name FROM \"User\" WHERE email IS NULL').all())"
+   ```
+3. Start the new image. All users are signed out once and must sign in again. Existing Authentik links and passkeys keep working.
+
+Environment variables and the Authentik redirect URI (`<AUTH_URL>/api/auth/callback/authentik`) stay the same.
 
 ## Admin User Management
 

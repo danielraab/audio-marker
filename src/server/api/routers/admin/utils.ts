@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import type { Session } from "next-auth";
+import type { Session } from "~/server/auth";
 
 /**
  * Checks if the current user is an admin

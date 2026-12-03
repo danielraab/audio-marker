@@ -1,10 +1,6 @@
-import type { NodemailerConfig } from "next-auth/providers/nodemailer";
 import { getTranslations } from "next-intl/server";
 import { createTransport } from "nodemailer";
-
-type VerificationRequestParams = Parameters<
-  NodemailerConfig["sendVerificationRequest"]
->[0];
+import { env } from "~/env";
 
 export interface VerificationEmailTexts {
   subject: string;
@@ -20,7 +16,7 @@ interface VerificationEmailContent {
   buttonTextColor?: string;
 }
 
-/** Based on the default Auth.js email layout, with translated texts. */
+/** Email layout based on the former Auth.js default, with translated texts. */
 export function renderVerificationEmail(
   { url, host, brandColor, buttonTextColor }: VerificationEmailContent,
   texts: VerificationEmailTexts,
@@ -71,21 +67,17 @@ export function renderVerificationEmail(
   };
 }
 
-export async function sendVerificationRequest({
-  identifier,
+export async function sendMagicLink({
+  email: recipient,
   url,
-  provider,
-  theme,
-}: VerificationRequestParams) {
+}: {
+  email: string;
+  url: string;
+}) {
   const t = await getTranslations("VerificationEmail");
   const host = new URL(url).host;
   const email = renderVerificationEmail(
-    {
-      url,
-      host,
-      brandColor: theme.brandColor,
-      buttonTextColor: theme.buttonText,
-    },
+    { url, host },
     {
       subject: t("subject", { host }),
       heading: (hostValue) => t("heading", { host: hostValue }),
@@ -94,10 +86,17 @@ export async function sendVerificationRequest({
     },
   );
 
-  const transport = createTransport(provider.server);
+  const transport = createTransport({
+    host: env.EMAIL_SERVER_HOST,
+    port: Number.parseInt(env.EMAIL_SERVER_PORT ?? "587", 10),
+    auth: {
+      user: env.EMAIL_SERVER_USER,
+      pass: env.EMAIL_SERVER_PASSWORD,
+    },
+  });
   const result = await transport.sendMail({
-    to: identifier,
-    from: provider.from,
+    to: recipient,
+    from: env.EMAIL_FROM,
     ...email,
   });
   const failed = [...result.rejected, ...(result.pending ?? [])].filter(

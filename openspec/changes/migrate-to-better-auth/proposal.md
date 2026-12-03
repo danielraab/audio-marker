@@ -10,7 +10,6 @@ Authentication runs on `next-auth` 5 (Auth.js), which never left beta and is now
 - Passkey sign-in and registration move to the Better Auth passkey plugin. The custom passkey tRPC router shrinks to the rules the plugin does not cover (fresh sign-in window, per-user limit, vendor display); Auth.js's `register` action guard is removed because the plugin only registers passkeys for signed-in users.
 - **BREAKING** Database migration of the auth tables (`User`, `Account`, `Session`, `VerificationToken`, `Authenticator`) to the Better Auth schema, including a conversion of existing passkeys so users keep them.
 - **BREAKING** All users are signed out once after the deployment (session tokens change format).
-- **BREAKING** The Authentik redirect URI changes from `/api/auth/callback/authentik` to the Better Auth callback path; operators must update it in Authentik.
 - Server and client session access goes through one `auth()` helper and a Better Auth client; `SessionProvider`, `signIn` and `signOut` from `next-auth/react` are removed.
 - `@simplewebauthn/types` is removed (types ship with `@simplewebauthn/server` v13). Dependabot PR #20 is closed as superseded.
 
@@ -31,5 +30,5 @@ Authentication runs on `next-auth` 5 (Auth.js), which never left beta and is now
 - **Auth code**: `src/server/auth/*`, `src/app/api/auth/[...nextauth]/route.ts` (replaced by a Better Auth handler), `src/server/api/routers/passkey.ts`, `src/server/api/routers/admin/userManagement.ts` (`revokeAllPasskeys`).
 - **Session callers**: about 30 files that call `auth()` or `useSession`, mainly pages, API routes, the tRPC context and `Providers.tsx`.
 - **UI**: sign-in page, profile passkey section, user menu (sign-out).
-- **Env and ops**: `AUTH_SECRET`/`AUTH_URL` mapping to Better Auth settings, new Authentik redirect URI, Docker README.
+- **Env and ops**: no env changes (`AUTH_SECRET`/`AUTH_URL` are passed to Better Auth); Docker README. The Authentik redirect URI stays `/api/auth/callback/authentik`.
 - **Docs**: decision record, CHANGELOG.

@@ -9,7 +9,7 @@ const texts = {
 };
 
 describe("renderVerificationEmail", () => {
-  const url = "https://example.com/api/auth/callback/nodemailer?token=abc";
+  const url = "https://example.com/api/auth/magic-link/verify?token=abc";
   const email = renderVerificationEmail({ url, host: "example.com" }, texts);
 
   it("uses the translated subject", () => {

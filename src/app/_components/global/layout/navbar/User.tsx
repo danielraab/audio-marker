@@ -9,19 +9,25 @@ import {
   DropdownItem,
 } from "@heroui/dropdown";
 import { User, UserRound, LogIn, LogOut, Settings } from "lucide-react";
-import { useSession, signIn, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { authClient } from "~/lib/authClient";
 
 export default function UserMenu() {
-  const { data: session, status } = useSession();
+  const { data: session, isPending } = authClient.useSession();
   const router = useRouter();
+
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    router.push("/");
+    router.refresh();
+  };
   const t = useTranslations("Navbar.UserMenu");
 
   return (
     <NavbarContent as="div" justify="end" className="grow-0">
       <NavbarItem>
-        {status === "loading" ? (
+        {isPending ? (
           <div className="h-8 w-8 animate-pulse rounded-full bg-default-200" />
         ) : session?.user ? (
           <Dropdown placement="bottom-end">
@@ -30,7 +36,7 @@ export default function UserMenu() {
                 as="button"
                 src={session.user.image ?? undefined}
                 name={
-                  session.user.name ?? session.user.email ?? t("fallbackName")
+                  session.user.name || session.user.email || t("fallbackName")
                 }
                 size="sm"
                 className="transition-transform hover:scale-105"
@@ -63,7 +69,7 @@ export default function UserMenu() {
                 key="logout"
                 color="danger"
                 startContent={<LogOut className="h-4 w-4" />}
-                onPress={() => signOut()}
+                onPress={handleSignOut}
               >
                 {t("signOut")}
               </DropdownItem>
@@ -84,7 +90,7 @@ export default function UserMenu() {
               <DropdownItem
                 key="signin"
                 startContent={<LogIn className="h-4 w-4" />}
-                onPress={() => signIn()}
+                onPress={() => router.push("/signin")}
               >
                 {t("signIn")}
               </DropdownItem>

@@ -1,6 +1,6 @@
 # 0001: Replace Auth.js (next-auth) with Better Auth
 
-- **Status**: Accepted, not implemented yet
+- **Status**: Accepted, implemented
 - **Date**: 2026-12-03
 - **Change**: `openspec/changes/migrate-to-better-auth`
 
@@ -26,7 +26,7 @@ Replace `next-auth` and `@auth/prisma-adapter` with `better-auth`, using its Pri
 ## Consequences
 
 - Positive: actively maintained auth library; the passkey plugin uses `@simplewebauthn` v13; registration is built in, so our own WebAuthn registration code and the Auth.js `register` guard go away.
-- Negative: one-time data migration of all auth tables, including a passkey format conversion. All users are signed out once. The Authentik redirect URI changes, and `AUTH_SECRET`/`AUTH_URL` are renamed (with fallbacks for one release).
+- Negative: one-time data migration of all auth tables, including a passkey format conversion. All users are signed out once.
 - Risk: a wrong passkey conversion makes migrated passkeys unusable. Users can still sign in with email or Authentik and register a new passkey. The migration is tested against fixture data, and a database backup is required before deployment.
 - Dependabot PR #20 is closed as superseded once the migration is merged.
 

@@ -1,13 +1,7 @@
 import { env } from "~/env";
 
-export const PASSKEY_PROVIDER_ID = "passkey";
 export const PASSKEY_REGISTRATION_WINDOW_MS = 5 * 60 * 1000;
 export const MAX_PASSKEYS_PER_USER = 10;
-/** Providers whose sign-in opens the passkey registration window. */
-export const FRESH_AUTH_PROVIDERS: readonly string[] = [
-  "authentik",
-  "nodemailer",
-];
 
 export interface RelyingParty {
   id: string;

@@ -1,10 +1,16 @@
-import NextAuth from "next-auth";
+import { headers } from "next/headers";
 import { cache } from "react";
 
-import { authConfig } from "./config";
+import { auth as betterAuth } from "./config";
+import { type Session, toSession } from "./session";
 
-const { auth: uncachedAuth, handlers, signIn, signOut } = NextAuth(authConfig);
+export type { Session, SessionUser } from "./session";
 
-const auth = cache(uncachedAuth);
+export const auth = cache(async (): Promise<Session | null> => {
+  const result = await betterAuth.api.getSession({
+    headers: await headers(),
+  });
+  return result ? toSession(result) : null;
+});
 
-export { auth, handlers, signIn, signOut };
+export { betterAuth };

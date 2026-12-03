@@ -1,24 +1,48 @@
-import Nodemailer from "next-auth/providers/nodemailer";
-import Passkey from "next-auth/providers/passkey";
 import { describe, expect, it } from "vitest";
-import { toSignInProviders } from "./signInProviders";
+import { getSignInProviders } from "./signInProviders";
 
-describe("toSignInProviders", () => {
-  it("keeps only id, name and type of configured providers", () => {
-    const providers = toSignInProviders([
-      Nodemailer({ server: "smtp://localhost", from: "a@example.com" }),
-      Passkey({}),
-    ]);
+const none = {
+  authentikId: undefined,
+  authentikLabel: undefined,
+  emailServerHost: undefined,
+  passkeyEnabled: false,
+};
 
-    expect(providers).toEqual([
-      { id: "nodemailer", name: "Nodemailer", type: "email" },
-      { id: "passkey", name: "Passkey", type: "webauthn" },
-    ]);
+describe("getSignInProviders", () => {
+  it("returns no providers when nothing is configured", () => {
+    expect(getSignInProviders(none)).toEqual({
+      oauth: null,
+      email: false,
+      passkey: false,
+    });
   });
 
-  it("resolves providers given as factory functions", () => {
-    expect(toSignInProviders([() => Passkey({ name: "Key" })])).toEqual([
-      { id: "passkey", name: "Key", type: "webauthn" },
-    ]);
+  it("shows only the email form when only an email server is set", () => {
+    expect(
+      getSignInProviders({ ...none, emailServerHost: "smtp.example.com" }),
+    ).toEqual({ oauth: null, email: true, passkey: false });
+  });
+
+  it("uses the Authentik label when set", () => {
+    expect(
+      getSignInProviders({
+        ...none,
+        authentikId: "client",
+        authentikLabel: "Company SSO",
+      }).oauth,
+    ).toEqual({ id: "authentik", name: "Company SSO" });
+  });
+
+  it("falls back to 'Authentik' as label", () => {
+    expect(
+      getSignInProviders({ ...none, authentikId: "client", authentikLabel: "" })
+        .oauth,
+    ).toEqual({ id: "authentik", name: "Authentik" });
+  });
+
+  it("shows passkeys when enabled", () => {
+    expect(getSignInProviders({ ...none, passkeyEnabled: true }).passkey).toBe(
+      true,
+    );
   });
 });
