@@ -93,7 +93,7 @@
     "@vitejs/plugin-react": "^5.2.0",
     "globals": "^17.4.0",
     "happy-dom": "^20.8.9",
-    "jsdom": "^27.4.0",
+    "jsdom": "^31.0.1",
     "postcss": "^8.5.26",
     "prisma": "^6.19.2",
     "tailwindcss": "^4.2.2",
