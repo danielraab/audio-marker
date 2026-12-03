@@ -21,6 +21,7 @@ Always act as a senior developer which has clean code and clean architecutre pri
 
 - **OpenSpec proposal first** - every code change needs an OpenSpec proposal (use the `openspec-propose` skill) before implementation starts. Exception: pure dependency version changes (package.json, lockfile, overrides) without any source code changes need no proposal.
 - **Frontend design skill for UI** - every UI change must use the `frontend-design` skill.
+- **Document decisions** - every architectural decision gets its own decision record in `docs/decisions/NNNN-short-title.md` (context, decision, alternatives considered, consequences). Examples: replacing or adding a dependency, changing the architecture, introducing a new pattern or service. Simple dependency version updates need no decision record.
 
 ## Testing instructions
 
