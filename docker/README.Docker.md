@@ -12,13 +12,11 @@ This document provides instructions for running the Audio Marker application usi
 1. **Clone the repository and navigate to the project directory**
 
 2. **Create environment file**
-
    ```bash
    cp .env.example .env
    ```
-
+   
    Edit the `.env` file and set your environment variables:
-
    ```env
    DATABASE_URL="file:/app/data/db.sqlite"
    AUTH_URL="http://localhost:3000"
@@ -29,7 +27,6 @@ This document provides instructions for running the Audio Marker application usi
    ```
 
 3. **Build and run with Docker Compose**
-
    ```bash
    docker-compose -f docker/docker-compose.yml up --build
    ```
@@ -52,31 +49,30 @@ The Dockerfile declares `/app/data` as a `VOLUME`. If you don't mount a volume t
 
 **Runtime Environment Variables** (set in docker-compose.yml or passed to `docker run`):
 
-| Variable                 | Description                                                                | Default                    |
-| ------------------------ | -------------------------------------------------------------------------- | -------------------------- |
-| `DATABASE_URL`           | SQLite database path                                                       | `file:/app/data/db.sqlite` |
-| `AUTH_URL`               | Public application URL for authentication; also defines the passkey domain | `http://localhost:3000`    |
-| `AUTH_PASSKEY_DISABLED`  | Set to `true` to disable passkey sign-in                                   | `false`                    |
-| `AUTH_SECRET`            | Secret key for NextAuth.js                                                 | Required                   |
-| `AUTH_AUTHENTIK_ID`      | Authentik OAuth client ID                                                  | Required                   |
-| `AUTH_AUTHENTIK_SECRET`  | Authentik OAuth client secret                                              | Required                   |
-| `AUTH_AUTHENTIK_ISSUER`  | Authentik issuer URL                                                       | Required                   |
-| `NEXT_PUBLIC_SENTRY_DSN` | Sentry DSN for server-side error tracking                                  | Optional                   |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `DATABASE_URL` | SQLite database path | `file:/app/data/db.sqlite` |
+| `AUTH_URL` | Public application URL for authentication; also defines the passkey domain | `http://localhost:3000` |
+| `AUTH_PASSKEY_DISABLED` | Set to `true` to disable passkey sign-in | `false` |
+| `AUTH_SECRET` | Secret key for NextAuth.js | Required |
+| `AUTH_AUTHENTIK_ID` | Authentik OAuth client ID | Required |
+| `AUTH_AUTHENTIK_SECRET` | Authentik OAuth client secret | Required |
+| `AUTH_AUTHENTIK_ISSUER` | Authentik issuer URL | Required |
+| `NEXT_PUBLIC_SENTRY_DSN` | Sentry DSN for server-side error tracking | Optional |
 
 **Build-time Arguments** (must be set when building the Docker image):
 
-| Variable                 | Description                                                  | Default   |
-| ------------------------ | ------------------------------------------------------------ | --------- |
-| `NEXT_PUBLIC_SENTRY_DSN` | Sentry DSN for client-side error tracking (baked into build) | Optional  |
-| `SENTRY_AUTH_TOKEN`      | Sentry auth token for uploading source maps                  | Optional  |
-| `GIT_VERSION_LABEL`      | Git version label to display in app footer                   | `unknown` |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `NEXT_PUBLIC_SENTRY_DSN` | Sentry DSN for client-side error tracking (baked into build) | Optional |
+| `SENTRY_AUTH_TOKEN` | Sentry auth token for uploading source maps | Optional |
+| `GIT_VERSION_LABEL` | Git version label to display in app footer | `unknown` |
 
 > **Important**: Variables prefixed with `NEXT_PUBLIC_` must be set at **build time** as they are baked into the JavaScript bundle. Setting them at runtime will not work.
 
 ## Docker Commands
 
 ### Build the image
-
 ```bash
 # Build with current git version (tag or commit hash) and Sentry
 docker build -f docker/Dockerfile -t audio-marker \
@@ -93,7 +89,6 @@ docker build -f docker/Dockerfile -t audio-marker .
 ```
 
 ### Run with Docker Compose
-
 ```bash
 # Start in foreground
 docker-compose -f docker/docker-compose.yml up
@@ -112,7 +107,6 @@ docker-compose -f docker/docker-compose.yml down -v
 ```
 
 ### Run manually with Docker
-
 ```bash
 # Create volumes
 docker volume create audio_uploads
@@ -152,7 +146,6 @@ docker-compose -f docker/docker-compose.yml exec audio-marker npm run admin:crea
 ```
 
 This command will:
-
 - Create a new admin user if the email doesn't exist
 - Promote an existing user to admin if they already exist
 - Provide clear feedback about the operation
@@ -162,17 +155,14 @@ For more details, see [scripts/README.md](../scripts/README.md).
 ## Data Persistence
 
 ### Audio Files
-
 All uploaded audio files are stored in the `audio_uploads` volume, which maps to `/app/data/uploads` inside the container. Files are immediately available without container restart.
 
 ### Database
-
 The SQLite database is stored in the `database_data` volume, which maps to `/app/data` inside the container.
 
 ### Backup and Restore
 
 To backup your data:
-
 ```bash
 # Backup audio files
 docker run --rm -v audio_uploads:/data -v $(pwd):/backup alpine tar czf /backup/audio_backup.tar.gz -C /data .
@@ -182,7 +172,6 @@ docker run --rm -v database_data:/data -v $(pwd):/backup alpine tar czf /backup/
 ```
 
 To restore your data:
-
 ```bash
 # Restore audio files
 docker run --rm -v audio_uploads:/data -v $(pwd):/backup alpine tar xzf /backup/audio_backup.tar.gz -C /data
@@ -194,19 +183,16 @@ docker run --rm -v database_data:/data -v $(pwd):/backup alpine tar xzf /backup/
 ## Troubleshooting
 
 ### Container won't start
-
 1. Check the logs: `docker-compose logs`
 2. Ensure all required environment variables are set
 3. Verify that ports are not already in use
 
 ### Database issues
-
 1. Check if migrations ran successfully in the logs
 2. Ensure the database volume has proper permissions
 3. Try recreating the database volume (WARNING: This will delete all data)
 
 ### Audio upload issues
-
 1. Verify the uploads volume is properly mounted
 2. Check container logs for permission errors
 3. Ensure the uploads directory has write permissions
@@ -258,7 +244,6 @@ If you're building images via GitHub Actions (as configured in `.github/workflow
    - `SENTRY_AUTH_TOKEN`: Your Sentry auth token for uploading source maps
 
 The workflows are already configured to pass these as build arguments. When you push a new tag (e.g., `v1.0.0`), the workflows will automatically:
-
 - Build Docker images with Sentry enabled
 - Push to both GitHub Container Registry and Docker Hub (if configured)
 - Upload source maps to Sentry for better error tracking
