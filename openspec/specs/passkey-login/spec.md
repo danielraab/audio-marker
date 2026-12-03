@@ -44,11 +44,15 @@ The system SHALL derive the WebAuthn relying party ID (hostname) and origin from
 - **THEN** verification succeeds because registration and sign-in use the identical relying party ID and origin
 
 ### Requirement: No account creation via passkey
-The system SHALL NOT create new user accounts through passkeys; the Auth.js WebAuthn `register` action SHALL be rejected.
+The system SHALL NOT create new user accounts through passkeys. Passkey registration SHALL require an existing signed-in session, and passkey sign-in with an unknown passkey SHALL NOT create a user.
 
-#### Scenario: Register action blocked
-- **WHEN** a request is sent to the Auth.js WebAuthn endpoint with `action=register`
-- **THEN** the request is rejected and no user, account or authenticator is created
+#### Scenario: Registration without session rejected
+- **WHEN** a request to register a passkey is sent without a valid session
+- **THEN** the request is rejected and no user, account or passkey is created
+
+#### Scenario: Unknown passkey does not create a user
+- **WHEN** a visitor authenticates with a passkey that is not registered in the system
+- **THEN** sign-in fails and no user is created
 
 ### Requirement: Disabled users blocked
 The system SHALL reject passkey sign-in for users that are disabled.
