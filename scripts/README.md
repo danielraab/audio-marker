@@ -36,11 +36,13 @@ This script fills the database with test data for development and testing purpos
 ### Usage
 
 #### Development
+
 ```bash
 npm run db:seed
 ```
 
 #### Production (Docker Container)
+
 ```bash
 # Execute inside the running container
 docker exec -it <container-name> npm run db:seed
@@ -78,11 +80,13 @@ This script allows you to create a new admin user or promote an existing user to
 ### Usage
 
 #### Development
+
 ```bash
 npm run admin:create <email>
 ```
 
 #### Production (Standalone)
+
 ```bash
 # Using tsx (recommended)
 npx tsx scripts/create-admin.ts <email>
@@ -92,6 +96,7 @@ node --loader tsx scripts/create-admin.ts <email>
 ```
 
 #### Production (Docker Container)
+
 ```bash
 # Execute inside the running container
 docker exec -it <container-name> npm run admin:create <email>
@@ -106,6 +111,7 @@ docker exec -it audio-marker npm run admin:create admin@example.com
 ### Examples
 
 Create or promote a user to admin:
+
 ```bash
 npm run admin:create admin@example.com
 ```
@@ -125,8 +131,9 @@ npm run admin:create admin@example.com
 ### Output
 
 The script provides clear feedback:
+
 - ✅ Success messages when user is created or promoted
-- ℹ️  Information about the user's status
+- ℹ️ Information about the user's status
 - ❌ Error messages if something goes wrong
 
 ### Notes
@@ -144,11 +151,13 @@ This script generates waveform peak data for all MP3 files in the uploads direct
 ### Usage
 
 #### Development
+
 ```bash
 npx tsx scripts/generate-all-peaks.ts
 ```
 
 #### Production (Docker Container)
+
 ```bash
 docker exec -it <container-name> npx tsx scripts/generate-all-peaks.ts
 
@@ -181,11 +190,13 @@ This script re-encodes all MP3 files in the uploads directory to CBR (Constant B
 ### Usage
 
 #### Development
+
 ```bash
 npx tsx scripts/reencode-all-audio.ts
 ```
 
 #### Production (Docker Container)
+
 ```bash
 docker exec -it <container-name> npx tsx scripts/reencode-all-audio.ts
 

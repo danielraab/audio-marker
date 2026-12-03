@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependencies**: Merged Dependabot updates for GitHub Actions and production minor/patch packages; bumped `framer-motion` to 14, `lucide-react` to 1.80, `jsdom` to 31, `happy-dom` to 21, `@simplewebauthn/types` to 12 and the development minor/patch group (Biome 2.6, Tailwind CSS 4.3, Vitest 5.1)
+- **tRPC 11.36**: `@trpc/client`, `@trpc/server` and `@trpc/react-query` aligned on the same version to fix unmet peer dependencies
+- **Biome**: configuration migrated to the 2.6 schema (`preset` instead of `recommended`)
+
 ## [0.10.1] - 2026-12-03
 
 ### Added

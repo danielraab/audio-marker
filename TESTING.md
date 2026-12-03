@@ -23,6 +23,7 @@ npm run test:coverage
 The test suite includes comprehensive tests for:
 
 ### ✅ Utility Functions
+
 - **[src/lib/time.test.ts](src/lib/time.test.ts)**: Time formatting and manipulation functions
   - `formatTime()` - Convert seconds to MM:SS format
   - `roundTime()` - Round time values to specified decimals
@@ -32,6 +33,7 @@ The test suite includes comprehensive tests for:
   - `isSection()` - Determine if a marker is a section or point marker
 
 ### ✅ Type Definitions
+
 - **[src/types/Audio.test.ts](src/types/Audio.test.ts)**: AudioMarker interface validation
   - Point markers (without endTimestamp)
   - Section markers (with endTimestamp)
@@ -39,6 +41,7 @@ The test suite includes comprehensive tests for:
   - Edge cases and special characters
 
 ### ✅ React Hooks
+
 - **[src/lib/hooks/useIncrementListenCount.test.ts](src/lib/hooks/useIncrementListenCount.test.ts)**: Listen count tracking
   - First-time listen increment
   - 2-hour cooldown period
@@ -47,6 +50,7 @@ The test suite includes comprehensive tests for:
   - Edge cases and error scenarios
 
 ### ✅ API Validation
+
 - **[src/server/api/routers/marker.validation.test.ts](src/server/api/routers/marker.validation.test.ts)**: tRPC input validation
   - `getMarkers` endpoint validation
   - `createMarker` endpoint validation (10+ test cases)
@@ -62,7 +66,9 @@ The test suite includes comprehensive tests for:
 ## Best Practices
 
 ### 1. Test Organization
+
 Each test file follows the same structure:
+
 ```typescript
 import { describe, it, expect } from 'vitest';
 
@@ -83,22 +89,26 @@ describe('Feature Name', () => {
 ```
 
 ### 2. Test Coverage Goals
+
 - **Utility functions**: 100% coverage with edge cases
 - **Type validation**: Comprehensive input validation testing
 - **React hooks**: Mock external dependencies, test state changes
 - **API routes**: Input validation and authorization logic
 
 ### 3. Mocking
+
 - localStorage is mocked globally in `vitest.setup.ts`
 - Use `vi.fn()` for function mocks
 - Use `vi.useFakeTimers()` for time-dependent tests
 - Clean up mocks with `beforeEach()` and `afterEach()`
 
 ### 4. Writing New Tests
+
 When adding new tests:
 
 1. Create test file next to the source file: `feature.ts` → `feature.test.ts`
 2. Import necessary testing utilities:
+
    ```typescript
    import { describe, it, expect, vi, beforeEach } from 'vitest';
    ```
@@ -111,28 +121,31 @@ When adding new tests:
 ### 5. Common Patterns
 
 **Testing async functions:**
+
 ```typescript
-it('should handle async operations', async () => {
+it("should handle async operations", async () => {
   const result = await asyncFunction();
   expect(result).toBe(expected);
 });
 ```
 
 **Testing React hooks:**
-```typescript
-import { renderHook } from '@testing-library/react';
 
-it('should update state', () => {
+```typescript
+import { renderHook } from "@testing-library/react";
+
+it("should update state", () => {
   const { result } = renderHook(() => useCustomHook());
   expect(result.current).toBe(expected);
 });
 ```
 
 **Testing with mocks:**
-```typescript
-import { vi } from 'vitest';
 
-it('should call callback', () => {
+```typescript
+import { vi } from "vitest";
+
+it("should call callback", () => {
   const mockFn = vi.fn();
   functionUnderTest(mockFn);
   expect(mockFn).toHaveBeenCalledWith(expected);
@@ -142,12 +155,14 @@ it('should call callback', () => {
 ## Configuration
 
 ### vitest.config.ts
+
 - Uses jsdom environment for DOM testing
 - Configured path aliases (`~` → `./src`)
 - Coverage reporting enabled
 - Global test utilities available
 
 ### vitest.setup.ts
+
 - Imports Testing Library matchers
 - Configures automatic cleanup after each test
 - Mocks localStorage globally
@@ -155,11 +170,13 @@ it('should call callback', () => {
 ## Continuous Integration
 
 Tests should be run:
+
 - Before committing code
 - In CI/CD pipeline
 - Before deploying to production
 
 Add to your CI config:
+
 ```yaml
 - name: Run tests
   run: npm run test:run
@@ -168,15 +185,19 @@ Add to your CI config:
 ## Troubleshooting
 
 ### Tests fail with module resolution errors
+
 Check that path aliases in `vitest.config.ts` match `tsconfig.json`.
 
 ### localStorage errors
+
 Ensure `vitest.setup.ts` is properly mocking localStorage.
 
 ### Timeout errors
+
 Increase timeout for slow tests:
+
 ```typescript
-it('slow test', async () => {
+it("slow test", async () => {
   // test code
 }, 10000); // 10 second timeout
 ```
@@ -184,6 +205,7 @@ it('slow test', async () => {
 ## Contributing
 
 When contributing:
+
 1. Write tests for all new features
 2. Maintain or improve code coverage
 3. Ensure all tests pass before submitting PR

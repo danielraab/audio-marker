@@ -16,11 +16,13 @@ Users can currently sign in only via Authentik (OIDC) or an email magic link, bo
 ## Capabilities
 
 ### New Capabilities
+
 - `passkey-login`: Signing in with a passkey, feature flag, relying-party configuration, blocking of disabled users and of passkey-based account registration.
 - `passkey-management`: Registering, listing, labeling and deleting own passkeys incl. fresh-login window, per-user limit, vendor display, and admin revocation of all passkeys of a user.
 - `user-profile`: Profile page for every signed-in user, reachable from the user menu, with an extensible section layout.
 
 ### Modified Capabilities
+
 <!-- none: no existing specs in openspec/specs/ -->
 
 ## Impact

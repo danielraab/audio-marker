@@ -1,16 +1,16 @@
-version: '3.8'
+version: "3.8"
 
 services:
   audio-marker:
     image: ghcr.io/danielraab/audiomarker:latest
-#    build:
-#      context: ..
-#      dockerfile: docker/Dockerfile
-#      args:
-#        GIT_VERSION_LABEL: ${GIT_VERSION_LABEL:-unknown}
-#        NEXT_PUBLIC_SENTRY_DSN: ${SENTRY_DSN}
-#        NEXT_PUBLIC_ENVIRONMENT: ${ENVIRONMENT:-production}
-#        SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN}
+    #    build:
+    #      context: ..
+    #      dockerfile: docker/Dockerfile
+    #      args:
+    #        GIT_VERSION_LABEL: ${GIT_VERSION_LABEL:-unknown}
+    #        NEXT_PUBLIC_SENTRY_DSN: ${SENTRY_DSN}
+    #        NEXT_PUBLIC_ENVIRONMENT: ${ENVIRONMENT:-production}
+    #        SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN}
     ports:
       - "3000:3000"
     environment:
@@ -32,7 +32,15 @@ services:
       - database_data:/app/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:3000/api/health",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
