@@ -26,7 +26,8 @@
     "test:coverage": "vitest --coverage",
     "test:run": "vitest run",
     "test:ci": "pnpm typecheck && pnpm lint && pnpm test:run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.29",
@@ -80,6 +81,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",

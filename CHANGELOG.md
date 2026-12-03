@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Audio player e2e tests**: Playwright specs for the listen page on desktop Chrome and Android Chrome emulation. They cover play/pause, cursor placement, point markers and section playback, for first and returning visits. They run against a production build with an isolated database and a committed MP3 fixture (`make test-e2e`). They reproduce the current regression where the cursor cannot be placed and sections do not play: all specs pass on `v0.10.0`, while the cursor and section specs fail on `master`. Cause: Next.js 16.5.0 drops the `Content-Length` of the audio file response, so the audio is not seekable. Decision record `docs/decisions/0002-playwright-e2e-tests.md`
+- **App e2e tests**: basic Playwright specs for the public pages, dashboard, MP3 upload, playlists, audio editing and stored markers, statistics, profile, admin settings and sign-out. Signed-in sessions are created directly in the database (Auth.js and Better Auth), so the suite also runs on older releases. All 43 specs pass on `v0.10.0`
+
 ### Changed
 
 - **BREAKING Authentication on Better Auth**: `next-auth` (Auth.js 5 beta) is replaced by Better Auth with the magic link, generic OAuth (Authentik) and passkey plugins. Sign-in options, the email registration gate, disabled-user blocking and the passkey rules stay the same. The auth tables are migrated on startup; users, Authentik links and passkeys are kept. **Back up the database before upgrading**; every user needs an email address, and all users are signed out once. Env variables and the Authentik redirect URI do not change

@@ -18,6 +18,30 @@ npm run test:ui
 npm run test:coverage
 ```
 
+## End-to-End Tests (Playwright)
+
+The audio player is tested end to end in a real browser with [Playwright](https://playwright.dev/). The specs live in `e2e/`.
+
+```bash
+# once: download Chromium (on bare Linux/WSL also its system libraries)
+pnpm exec playwright install chromium
+sudo pnpm exec playwright install-deps chromium
+
+make test-e2e                    # production build, as users get it
+E2E_SERVER=dev pnpm test:e2e     # next dev, faster when writing tests
+pnpm test:e2e --project=android-chrome -g "section"
+```
+
+- **Isolated data**: `e2e/prepare.ts` recreates `data/e2e.sqlite` and copies the test audio (`e2e/fixtures/test-audio.mp3`, see its README) into `data/uploads` before the server starts on port 3100. Your development database is not touched.
+- **Specs**:
+  - `audio-player.spec.ts`: the player on desktop and Android (Pixel 7 emulation with touch). Every spec runs as a first visit (service worker blocked) and as a returning visit (audio served from the service worker cache).
+  - `public-pages`, `dashboard`, `audio-management`, `playlists`, `account`: basic checks of the other app functions, on desktop only.
+- **Signed-in users**: `e2e/prepare.ts` creates sessions for an owner, an admin and a separate sign-out user directly in the database and writes Playwright storage states to `e2e/.auth/` (gitignored). Use one with `test.use({ storageState: users.owner.storageState })`. It works for both the Auth.js (≤ v0.10.x) and the Better Auth session schema.
+- **Test data**: each mutating spec has its own seeded audio or playlist (see `e2e/support/fixture.ts`), so specs stay independent. Navigate with `openPage()` from `e2e/support/navigation.ts`: it waits until the page is hydrated, so clicks are not lost.
+- **Production build by default**: only production builds let the service worker cache audio. `E2E_SERVER=dev` is meant for writing tests, not for judging player behaviour.
+- **Known-good baseline**: `v0.10.0` passes all 43 specs. To check another version, copy `e2e/` and `playwright.config.ts` into a checkout of it and add `@playwright/test`.
+- **Failures** keep a trace and video in `test-results/`. Open them with `pnpm exec playwright show-trace <trace.zip>`.
+
 ## Test Coverage
 
 The test suite includes comprehensive tests for:
