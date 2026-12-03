@@ -4,10 +4,10 @@ import { Button } from "@heroui/button";
 import { Card, CardBody } from "@heroui/card";
 import { Input } from "@heroui/input";
 import { Spinner } from "@heroui/spinner";
-import { startRegistration } from "@simplewebauthn/browser";
 import { Info, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { authClient } from "~/lib/authClient";
 import { PASSKEY_LABEL_MAX_LENGTH } from "~/lib/passkey";
 import { api } from "~/trpc/react";
 import PasskeyListItem from "./PasskeyListItem";
@@ -34,38 +34,38 @@ export default function PasskeySection() {
   const [error, setError] = useState<string | null>(null);
 
   const { data, isLoading } = api.passkey.list.useQuery();
-  const getRegistrationOptions =
-    api.passkey.getRegistrationOptions.useMutation();
-  const verifyRegistration = api.passkey.verifyRegistration.useMutation();
 
   const isWindowOpen = useIsBefore(data?.addableUntil ?? null);
   const isLimitReached = !!data && data.passkeys.length >= data.maxPasskeys;
 
-  const getRegistrationErrorMessage = (registrationError: unknown) => {
-    if (registrationError instanceof Error) {
-      if (registrationError.name === "NotAllowedError")
+  const getRegistrationErrorMessage = (registrationError: {
+    code?: string;
+    message?: string;
+  }) => {
+    switch (registrationError.code) {
+      case "ERROR_CEREMONY_ABORTED":
+      case "ERROR_PASSTHROUGH_SEE_CAUSE_PROPERTY":
         return t("errors.cancelled");
-      if (registrationError.name === "InvalidStateError")
+      case "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED":
         return t("errors.alreadyRegistered");
-      return registrationError.message;
+      default:
+        return registrationError.message || t("errors.generic");
     }
-    return t("errors.generic");
   };
 
   const handleAddPasskey = async () => {
     setError(null);
     setIsRegistering(true);
-    try {
-      const options = await getRegistrationOptions.mutateAsync();
-      const response = await startRegistration(options);
-      await verifyRegistration.mutateAsync({ response, label });
-      setLabel("");
-      await utils.passkey.list.invalidate();
-    } catch (registrationError) {
-      setError(getRegistrationErrorMessage(registrationError));
-    } finally {
-      setIsRegistering(false);
+    const result = await authClient.passkey.addPasskey({
+      name: label.trim() || undefined,
+    });
+    setIsRegistering(false);
+    if (result?.error) {
+      setError(getRegistrationErrorMessage(result.error));
+      return;
     }
+    setLabel("");
+    await utils.passkey.list.invalidate();
   };
 
   return (

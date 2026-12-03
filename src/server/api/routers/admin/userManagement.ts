@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { TRPCError } from "@trpc/server";
-import { PASSKEY_PROVIDER_ID } from "~/server/auth/passkey/config";
 import { requireAdminForUserManagement } from "./utils";
 
 export const userManagementRouter = createTRPCRouter({
@@ -174,12 +173,7 @@ export const userManagementRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       requireAdminForUserManagement(ctx.session, "revoke passkeys");
 
-      await ctx.db.$transaction([
-        ctx.db.authenticator.deleteMany({ where: { userId: input.userId } }),
-        ctx.db.account.deleteMany({
-          where: { userId: input.userId, provider: PASSKEY_PROVIDER_ID },
-        }),
-      ]);
+      await ctx.db.passkey.deleteMany({ where: { userId: input.userId } });
 
       return { success: true };
     }),

@@ -3,17 +3,19 @@
 import { Button } from "@heroui/button";
 import { Card, CardBody } from "@heroui/card";
 import { Input } from "@heroui/input";
-import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import { KeyRound, LogIn, Mail } from "lucide-react";
-import { signIn } from "next-auth/react";
-import { signIn as signInWithPasskey } from "next-auth/webauthn";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useState } from "react";
-import { getSignInErrorKey } from "~/lib/signInError";
-import type { SignInProvider } from "~/server/auth/signInProviders";
+import { authClient } from "~/lib/authClient";
+import { getPasskeyErrorKey, getSignInErrorKey } from "~/lib/signInError";
+import type { SignInProviders } from "~/server/auth/signInProviders";
+
+const SIGN_IN_ERROR_URL = "/signin";
+const VERIFY_REQUEST_URL = "/signin/verify-request";
 
 interface SignInPageProps {
-  providers: SignInProvider[];
+  providers: SignInProviders;
   callbackUrl: string;
   error?: string;
 }
@@ -26,14 +28,6 @@ export default function SignInPage({
   const t = useTranslations("SignInPage");
   const [errorMessage, setErrorMessage] = useState(
     error ? t(`errors.${getSignInErrorKey(error)}`) : null,
-  );
-
-  const oauthProviders = providers.filter(
-    (provider) => provider.type === "oidc" || provider.type === "oauth",
-  );
-  const emailProvider = providers.find((provider) => provider.type === "email");
-  const passkeyProvider = providers.find(
-    (provider) => provider.type === "webauthn",
   );
 
   return (
@@ -51,27 +45,18 @@ export default function SignInPage({
             </p>
           )}
 
-          {oauthProviders.map((provider) => (
-            <Button
-              key={provider.id}
-              color="primary"
-              startContent={<LogIn className="h-4 w-4" />}
-              onPress={() => signIn(provider.id, { redirectTo: callbackUrl })}
-            >
-              {t("signInWith", { provider: provider.name })}
-            </Button>
-          ))}
-
-          {emailProvider && (
-            <EmailSignInForm
-              providerId={emailProvider.id}
+          {providers.oauth && (
+            <OAuthSignInButton
+              providerId={providers.oauth.id}
+              providerName={providers.oauth.name}
               callbackUrl={callbackUrl}
             />
           )}
 
-          {passkeyProvider && (
+          {providers.email && <EmailSignInForm callbackUrl={callbackUrl} />}
+
+          {providers.passkey && (
             <PasskeySignInButton
-              providerId={passkeyProvider.id}
               callbackUrl={callbackUrl}
               onError={setErrorMessage}
             />
@@ -82,20 +67,62 @@ export default function SignInPage({
   );
 }
 
-interface ProviderButtonProps {
-  providerId: string;
+interface CallbackProps {
   callbackUrl: string;
 }
 
-function EmailSignInForm({ providerId, callbackUrl }: ProviderButtonProps) {
+function OAuthSignInButton({
+  providerId,
+  providerName,
+  callbackUrl,
+}: CallbackProps & { providerId: string; providerName: string }) {
   const t = useTranslations("SignInPage");
+  const [isRedirecting, setIsRedirecting] = useState(false);
+
+  const handlePress = async () => {
+    setIsRedirecting(true);
+    const { error } = await authClient.signIn.social({
+      provider: providerId,
+      callbackURL: callbackUrl,
+      errorCallbackURL: SIGN_IN_ERROR_URL,
+    });
+    if (error) setIsRedirecting(false);
+  };
+
+  return (
+    <Button
+      color="primary"
+      startContent={<LogIn className="h-4 w-4" />}
+      isLoading={isRedirecting}
+      onPress={handlePress}
+    >
+      {t("signInWith", { provider: providerName })}
+    </Button>
+  );
+}
+
+function EmailSignInForm({ callbackUrl }: CallbackProps) {
+  const t = useTranslations("SignInPage");
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
-    await signIn(providerId, { email, redirectTo: callbackUrl });
+    const { error } = await authClient.signIn.magicLink({
+      email,
+      callbackURL: callbackUrl,
+      errorCallbackURL: SIGN_IN_ERROR_URL,
+    });
+    if (error) {
+      setIsSubmitting(false);
+      router.push(
+        `${SIGN_IN_ERROR_URL}?error=${encodeURIComponent(error.code ?? "")}`,
+      );
+      return;
+    }
+    router.push(VERIFY_REQUEST_URL);
   };
 
   return (
@@ -123,32 +150,36 @@ function EmailSignInForm({ providerId, callbackUrl }: ProviderButtonProps) {
 }
 
 function PasskeySignInButton({
-  providerId,
   callbackUrl,
   onError,
-}: ProviderButtonProps & { onError: (message: string | null) => void }) {
+}: CallbackProps & { onError: (message: string | null) => void }) {
   const t = useTranslations("SignInPage");
+  const router = useRouter();
   const [isSupported, setIsSupported] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
 
-  useEffect(() => setIsSupported(browserSupportsWebAuthn()), []);
+  useEffect(
+    () => setIsSupported(typeof window.PublicKeyCredential === "function"),
+    [],
+  );
 
   if (!isSupported) return null;
 
   const handlePress = async () => {
     onError(null);
     setIsSigningIn(true);
-    try {
-      await signInWithPasskey(providerId, { redirectTo: callbackUrl });
-    } catch (passkeyError) {
-      onError(
-        passkeyError instanceof Error && passkeyError.name === "NotAllowedError"
-          ? t("errors.passkeyCancelled")
-          : t("errors.passkey"),
-      );
-    } finally {
+    const { error } = await authClient.signIn.passkey();
+    if (error) {
       setIsSigningIn(false);
+      onError(
+        t(
+          `errors.${getPasskeyErrorKey("code" in error ? error.code : undefined)}`,
+        ),
+      );
+      return;
     }
+    router.push(callbackUrl);
+    router.refresh();
   };
 
   return (

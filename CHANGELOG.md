@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **BREAKING Authentication on Better Auth**: `next-auth` (Auth.js 5 beta) is replaced by Better Auth with the magic link, generic OAuth (Authentik) and passkey plugins. Sign-in options, the email registration gate, disabled-user blocking and the passkey rules stay the same. The auth tables are migrated on startup; users, Authentik links and passkeys are kept. **Back up the database before upgrading**; every user needs an email address, and all users are signed out once. Env variables and the Authentik redirect URI do not change
+- **Passkeys on `@simplewebauthn` 13**: passkey sign-in and registration run through `@better-auth/passkey`, which replaces the custom WebAuthn registration code and supersedes Dependabot PR #20 (GHSA-6hxq-p678-4hr2)
+
 - **Dependencies**: Merged Dependabot updates for GitHub Actions and production minor/patch packages; bumped `framer-motion` to 14, `lucide-react` to 1.80, `jsdom` to 31, `happy-dom` to 21, `@simplewebauthn/types` to 12 and the development minor/patch group (Biome 2.6, Tailwind CSS 4.3, Vitest 5.1)
 - **tRPC 11.36**: `@trpc/client`, `@trpc/server` and `@trpc/react-query` aligned on the same version to fix unmet peer dependencies
 - **Biome**: configuration migrated to the 2.6 schema (`preset` instead of `recommended`); the new Markdown and YAML formatters stay disabled
+- **Decision records**: architectural decisions are documented in `docs/decisions/`; the first record covers the move from Auth.js to Better Auth
 
 ## [0.10.1] - 2026-12-03
 

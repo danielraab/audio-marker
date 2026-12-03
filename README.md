@@ -72,8 +72,8 @@ Built with the [T3 Stack](https://create.t3.gg/), it combines type-safety, moder
 
 ### 🔐 User Authentication & Authorization
 
-- **Secure Login**: Authentication powered by NextAuth.js
-- **Multiple Providers**: Support for email (magic links) and OAuth providers
+- **Secure Login**: Authentication powered by Better Auth
+- **Multiple Providers**: Support for email (magic links), Authentik (OIDC) and passkeys
 - **Role-Based Access**: Admin and regular user roles with appropriate permissions
 - **User Management**: Admins can manage users, enable/disable accounts
 - **Privacy Controls**: Set audio files and playlists as public or private
@@ -132,7 +132,7 @@ Built with the [T3 Stack](https://create.t3.gg/), it combines type-safety, moder
 
 - [tRPC](https://trpc.io/) - End-to-end typesafe APIs
 - [Prisma](https://www.prisma.io/) - Next-generation ORM
-- [NextAuth.js](https://next-auth.js.org/) - Authentication
+- [Better Auth](https://www.better-auth.com/) - Authentication
 - [Zod](https://zod.dev/) - Schema validation
 
 **Infrastructure:**
