@@ -21,7 +21,7 @@ export const env = createEnv({
     AUTH_PASSKEY_DISABLED: z
       .string()
       .transform((val) => val === "true")
-      .default("false"),
+      .default(false),
     AUTH_AUTHENTIK_LABEL: z.string().optional(),
     AUTH_AUTHENTIK_ID: z.string().optional(),
     AUTH_AUTHENTIK_SECRET: process.env.AUTH_AUTHENTIK_ID
@@ -39,12 +39,12 @@ export const env = createEnv({
     MAIL_REGISTRATION_ENABLED: z
       .string()
       .transform((val) => val !== "false")
-      .default("true"),
+      .default(true),
 
     REQUIRE_AUTH_FOR_PUBLIC_CONTENT: z
       .string()
       .transform((val) => val === "true")
-      .default("false"),
+      .default(false),
   },
 
   /**
