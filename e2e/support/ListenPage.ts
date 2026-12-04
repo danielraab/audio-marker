@@ -4,10 +4,12 @@ import { formatTime } from "~/lib/time";
 /**
  * How the audio file reaches the browser:
  * - `first-visit`: no service worker yet, the file comes from the network.
+ * - `uncached-visit`: the service worker is active but has not cached the file
+ *   yet; it caches it in the background while the page plays it.
  * - `returning-visit`: the service worker controls the page and serves the
  *   file from its cache (the usual case for installed/mobile users).
  */
-export type Visit = "first-visit" | "returning-visit";
+export type Visit = "first-visit" | "uncached-visit" | "returning-visit";
 
 type Position = { x: number; y: number };
 
@@ -40,16 +42,18 @@ export class ListenPage {
 
   async goto(audioId: string, visit: Visit) {
     const url = `/audios/${audioId}/listen`;
-    await this.page.goto(url);
-    if (visit === "returning-visit") {
-      // Once the service worker controls the page it caches the audio file;
-      // the second reload is then served from that cache.
+    if (visit === "first-visit") {
+      await this.page.goto(url);
+    } else {
+      await this.page.goto("/");
       await this.page.waitForFunction(
         () => !!navigator.serviceWorker?.controller,
       );
-      await this.page.reload();
+      await this.page.goto(url);
+      // In an uncached visit this completes while the page holds the file
+      // from the network, the case where mixed sources used to break seeking.
       await this.waitUntilAudioCachedByServiceWorker(audioId);
-      await this.page.reload();
+      if (visit === "returning-visit") await this.page.reload();
     }
     await expect(this.timeRow).toBeVisible();
     await expect(this.status).toContainText("Paused");

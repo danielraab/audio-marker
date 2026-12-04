@@ -16,11 +16,16 @@ The audio file endpoint SHALL answer requests with a satisfiable `Range: bytes=â
 - **THEN** the response is 200 with `Content-Length` equal to the file size
 
 ### Requirement: Cached audio stays seekable
-The service worker SHALL answer audio range requests from its cache with `206` responses sliced from the cached file. On a cache miss it SHALL forward the request to the network and store the complete file in the cache in the background. Audio cached by earlier versions SHALL be discarded.
+The service worker SHALL answer audio range requests from its cache with `206` responses sliced from the cached file. On a cache miss it SHALL leave the request to the network and store the complete file in the cache in the background. All range requests of one page SHALL come from the same source (cache or network). Audio cached by earlier versions SHALL be discarded.
 
 #### Scenario: Returning visit on Android
 - **WHEN** a returning visitor whose audio is cached taps the waveform at 15 s
 - **THEN** playback position and cursor move to 15 s
+
+#### Scenario: Audio gets cached while the page plays it
+- **WHEN** the service worker finishes caching the audio after the page started loading it from the network
+- **AND** the visitor taps the waveform at 15 s
+- **THEN** playback position and cursor move to 15 s without a loading error
 
 #### Scenario: First visit
 - **WHEN** a first-time visitor (no service worker yet) selects a section

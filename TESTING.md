@@ -34,7 +34,7 @@ pnpm test:e2e --project=android-chrome -g "section"
 
 - **Isolated data**: `e2e/prepare.ts` recreates `data/e2e.sqlite` and copies the test audio (`e2e/fixtures/test-audio.mp3`, see its README) into `data/uploads` before the server starts on port 3100. Your development database is not touched.
 - **Specs**:
-  - `audio-player.spec.ts`: the player on desktop and Android (Pixel 7 emulation with touch). Every spec runs as a first visit (service worker blocked) and as a returning visit (audio served from the service worker cache).
+  - `audio-player.spec.ts`: the player on desktop and Android (Pixel 7 emulation with touch). Every spec runs as a first visit (service worker blocked), an uncached visit (the service worker caches the audio while the page plays it from the network) and a returning visit (audio served from the service worker cache).
   - `public-pages`, `dashboard`, `audio-management`, `playlists`, `account`: basic checks of the other app functions, on desktop only.
 - **Signed-in users**: `e2e/prepare.ts` creates sessions for an owner, an admin and a separate sign-out user directly in the database and writes Playwright storage states to `e2e/.auth/` (gitignored). Use one with `test.use({ storageState: users.owner.storageState })`. It works for both the Auth.js (≤ v0.10.x) and the Better Auth session schema.
 - **Test data**: each mutating spec has its own seeded audio or playlist (see `e2e/support/fixture.ts`), so specs stay independent. Navigate with `openPage()` from `e2e/support/navigation.ts`: it waits until the page is hydrated, so clicks are not lost.

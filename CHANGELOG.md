@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **Seeking in the audio player**: placing the cursor and playing sections work again, also on Android. Since v0.10.1 (Next.js 16.5.0) the audio file response lost its length, so browsers could not seek. The file endpoint now serves byte ranges (206/416) and streams the file. The service worker answers range requests from its cache and replaces the broken cache entries (`audio-marker-audio-v3`). Users see the update prompt once. Decision record `docs/decisions/0003-audio-byte-ranges-and-sw-cache.md`
+- **Seeking in the audio player**: placing the cursor and playing sections work again, also on Android. Since v0.10.1 (Next.js 16.5.0) the audio file response lost its length, so browsers could not seek. The file endpoint now serves byte ranges (206/416) and streams the file. The service worker answers range requests from its cache, keeps one source (cache or network) per page so seeking does not fail with "data source error" after the first view, and replaces the broken cache entries (`audio-marker-audio-v3`). Users see the update prompt once. Decision record `docs/decisions/0003-audio-byte-ranges-and-sw-cache.md`
 - **Upload hint for wrong files**: selecting a non-MP3 file now shows "Please select an MP3 file." (or the extension hint) instead of silently ignoring the file
 
 ### Added

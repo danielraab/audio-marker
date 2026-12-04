@@ -25,6 +25,47 @@ try {
 
 const isProduction = () => IS_PRODUCTION;
 
+/**
+ * URLs of completely cached audio files. Fetch handlers must decide
+ * synchronously whether to answer a request, so this mirrors the audio cache.
+ * @type {Set<string>}
+ */
+const cachedAudioUrls = new Set();
+/** @type {Set<string>} */
+const pendingAudioDownloads = new Set();
+/**
+ * Where each page (client) gets an audio file from: `true` = cache, `false` =
+ * network. Chrome fails with PIPELINE_ERROR_READ when the range requests of
+ * one media element mix service worker and network responses, so the first
+ * request of a page decides for all following ones.
+ * @type {Map<string, boolean>}
+ */
+const audioSourceByClient = new Map();
+const MAX_TRACKED_AUDIO_CLIENTS = 100;
+
+/**
+ * @param {FetchEvent} event
+ */
+function servesAudioFromCache(event) {
+  const key = `${event.clientId} ${event.request.url}`;
+  let fromCache = audioSourceByClient.get(key);
+  if (fromCache === undefined) {
+    fromCache = cachedAudioUrls.has(event.request.url);
+    audioSourceByClient.set(key, fromCache);
+    if (audioSourceByClient.size > MAX_TRACKED_AUDIO_CLIENTS) {
+      const oldestKey = audioSourceByClient.keys().next().value;
+      if (oldestKey !== undefined) audioSourceByClient.delete(oldestKey);
+    }
+  }
+  return fromCache;
+}
+
+caches
+  .open(AUDIO_CACHE_NAME)
+  .then((cache) => cache.keys())
+  .then((requests) => requests.forEach((request) => cachedAudioUrls.add(request.url)))
+  .catch((error) => console.error('[Service Worker] Reading audio cache failed:', error));
+
 // Static assets to cache on install
 const STATIC_ASSETS = [
   '/',
@@ -102,9 +143,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Audio files - Cache First, answering byte ranges so the player can seek
+  // Audio files - served from the cache with byte ranges so the player can
+  // seek. Uncached audio goes straight to the network and is cached in the
+  // background for the next page view.
   if (isAudioRequest(request)) {
-    event.respondWith(handleAudioRequest(event));
+    if (servesAudioFromCache(event)) {
+      event.respondWith(serveCachedAudio(request));
+    } else {
+      event.waitUntil(cacheCompleteAudio(request.url));
+    }
     return;
   }
 
@@ -191,36 +238,37 @@ function handleCacheFirstRequest(request, url, cacheName, label) {
 }
 
 /**
- * Serves audio from the cache, sliced to the requested byte range. On a cache
- * miss the request goes to the network (playback starts at once) while the
- * complete file is cached in the background.
- * @param {FetchEvent} event
+ * @param {Request} request
  */
-async function handleAudioRequest(event) {
-  const { request } = event;
+async function serveCachedAudio(request) {
   const cache = await caches.open(AUDIO_CACHE_NAME);
   const cachedResponse = await cache.match(request.url, { ignoreVary: true });
-  if (cachedResponse) {
-    return respondWithByteRange(cachedResponse, request.headers.get('range'));
+  if (!cachedResponse) {
+    cachedAudioUrls.delete(request.url);
+    return fetch(request);
   }
-
-  event.waitUntil(cacheCompleteAudio(cache, request.url));
-  return fetch(request);
+  return respondWithByteRange(cachedResponse, request.headers.get('range'));
 }
 
 /**
- * @param {Cache} cache
+ * Downloads the complete file once (a view triggers several range requests).
  * @param {string} url
  */
-async function cacheCompleteAudio(cache, url) {
+async function cacheCompleteAudio(url) {
+  if (pendingAudioDownloads.has(url)) return;
+  pendingAudioDownloads.add(url);
   try {
     const response = await fetch(url);
     if (response.status === 200) {
+      const cache = await caches.open(AUDIO_CACHE_NAME);
       await cache.put(url, response);
+      cachedAudioUrls.add(url);
       console.log('[Service Worker] Cached audio:', new URL(url).pathname);
     }
   } catch (error) {
     console.error('[Service Worker] Caching audio failed:', error);
+  } finally {
+    pendingAudioDownloads.delete(url);
   }
 }
 
@@ -334,6 +382,7 @@ self.addEventListener('message', (event) => {
   }
 
   if (data && data.type === 'CLEAR_CACHE') {
+    cachedAudioUrls.clear();
     event.waitUntil(
       caches.keys().then((cacheNames) => {
         return Promise.all(

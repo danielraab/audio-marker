@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { pointMarker, sectionMarker, testAudio } from "./support/fixture";
 import { ListenPage, type Visit } from "./support/ListenPage";
 
-const visits: Visit[] = ["first-visit", "returning-visit"];
+const visits: Visit[] = ["first-visit", "uncached-visit", "returning-visit"];
 /**
  * Inside the initially visible waveform on a phone viewport, and beyond what
  * the browser buffers on its own (so a non-seekable file fails the test).

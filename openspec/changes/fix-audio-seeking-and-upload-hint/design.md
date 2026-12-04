@@ -24,3 +24,7 @@ See `add-player-e2e-tests`: Next.js 16.5.0 drops the `Content-Length` the file r
 - [The service worker update prompt appears once for existing users] → expected, the same as for every `sw.js` change.
 - [Background caching doubles the download on the first play] → once per audio. Afterwards everything is served from the cache.
 - [Blob slicing loads the cached file into memory in the service worker] → acceptable for MP3 sizes. The browser keeps media responses in memory anyway.
+
+## Follow-up: one source per page
+
+Seeking after the first view failed with `PIPELINE_ERROR_READ: FFmpegDemuxer: data source error` when the background cache fill finished while the page was playing: later range requests came from the service worker, earlier ones from the network. The service worker now decides once per page (client id and URL) whether the audio comes from the cache, and does not answer uncached audio at all, so the browser talks to the network directly. The e2e visit mode `uncached-visit` covers this case.

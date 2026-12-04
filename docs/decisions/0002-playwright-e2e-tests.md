@@ -16,7 +16,7 @@ Add Playwright (`@playwright/test`) for end-to-end tests in `e2e/`:
 
 - Tests run against a production build (`next build && next start`) with an isolated SQLite database and a committed MP3 fixture.
 - Projects cover desktop Chrome and Android Chrome emulation (Pixel 7, touch).
-- Each player spec runs for a first visit (no service worker) and a returning visit (audio served from the service worker cache).
+- Each player spec runs for a first visit (no service worker), an uncached visit (audio cached in the background while playing) and a returning visit (audio served from the service worker cache).
 - Vitest stays the unit and integration test runner. `make test-e2e` runs the e2e suite separately.
 
 ## Alternatives considered
@@ -28,5 +28,5 @@ Add Playwright (`@playwright/test`) for end-to-end tests in `e2e/`:
 ## Consequences
 
 - Positive: player regressions caused by dependency updates (Next.js, WaveSurfer, React, the service worker) become visible before release, including on touch devices.
-- Negative: an e2e run takes a few minutes (production build plus about 24 browser tests). It needs a Chromium download (`pnpm exec playwright install chromium`), and on bare Linux it needs system libraries (`playwright install-deps`).
+- Negative: an e2e run takes a few minutes (production build plus about 36 browser tests). It needs a Chromium download (`pnpm exec playwright install chromium`), and on bare Linux it needs system libraries (`playwright install-deps`).
 - The CI job "E2E Tests" (`pnpm exec playwright install --with-deps chromium && make test-e2e`) was added together with the file route fix (decision 0003).
