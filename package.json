@@ -62,7 +62,7 @@
     "superjson": "^2.2.7",
     "tsx": "^4.23.15",
     "uuid": "^14.0.3",
-    "wavesurfer.js": "^7.10.2",
+    "wavesurfer.js": "^8.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
