@@ -169,6 +169,8 @@ Built with the [T3 Stack](https://create.t3.gg/), it combines type-safety, moder
 
    Create a `.env` file in the root directory. Use the `.env.example` as a template.
 
+   A relative SQLite path in `DATABASE_URL` (e.g. `file:./data/db.sqlite`) is resolved from the directory you start the app in, not from the `prisma/` folder. Up to v0.10.x (Prisma 6) it was resolved from `prisma/`: if your local database is at `prisma/data/db.sqlite`, move it or point `DATABASE_URL` to it.
+
 4. **Initialize the database**
 
    ```bash

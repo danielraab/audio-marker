@@ -7,9 +7,10 @@
  * Or: tsx scripts/seed.ts
  */
 
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
+import { createPrismaClient } from "../src/server/prismaClient";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 // Helper to get relative dates from now
 function daysAgo(days: number): Date {
