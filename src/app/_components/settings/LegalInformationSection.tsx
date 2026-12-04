@@ -2,18 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { api } from "~/trpc/react";
-import { Button } from "@heroui/button";
-import { Input } from "@heroui/input";
-import { Switch } from "@heroui/switch";
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Spinner } from "@heroui/spinner";
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/modal";
+import { Button, Card, Modal, Spinner } from "@heroui/react";
+import { SwitchField } from "~/app/_components/ui/SwitchField";
+import { TextInputField } from "~/app/_components/ui/TextInputField";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
 import { Plus, Edit, Trash2, Save, X, GripVertical } from "lucide-react";
 import RichTextEditor from "./RichTextEditor";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
@@ -161,11 +153,12 @@ export default function LegalInformationSection() {
   if (isLoading) {
     return (
       <Card>
-        <CardBody>
-          <div className="flex min-h-[400px] items-center justify-center">
-            <Spinner size="lg" label={t("loading")} />
+        <Card.Content>
+          <div className="flex min-h-[400px] flex-col items-center justify-center gap-2">
+            <Spinner size="lg" />
+            <span className="text-sm text-muted">{t("loading")}</span>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     );
   }
@@ -175,13 +168,10 @@ export default function LegalInformationSection() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-semibold">{t("title")}</h2>
-          <p className="text-sm text-default-500">{t("description")}</p>
+          <p className="text-sm text-muted">{t("description")}</p>
         </div>
-        <Button
-          color="primary"
-          startContent={<Plus size={18} />}
-          onPress={openCreateModal}
-        >
+        <Button onPress={openCreateModal}>
+          <Plus size={18} />
           {t("addPage")}
         </Button>
       </div>
@@ -204,17 +194,17 @@ export default function LegalInformationSection() {
                         className={snapshot.isDragging ? "opacity-50" : ""}
                       >
                         <Card>
-                          <CardHeader className="flex justify-between">
+                          <Card.Header className="flex justify-between">
                             <div className="flex items-center gap-3 flex-1">
                               <div
                                 {...provided.dragHandleProps}
-                                className="cursor-grab active:cursor-grabbing text-default-400 hover:text-default-600"
+                                className="cursor-grab active:cursor-grabbing text-muted hover:text-muted"
                               >
                                 <GripVertical size={20} />
                               </div>
-                              <Switch
+                              <SwitchField
                                 isSelected={item.enabled}
-                                onValueChange={(enabled) =>
+                                onChange={(enabled) =>
                                   updateMutation.mutate({
                                     id: item.id,
                                     enabled,
@@ -225,7 +215,7 @@ export default function LegalInformationSection() {
                               />
                               <div>
                                 <h3 className="font-semibold">{item.label}</h3>
-                                <p className="text-xs text-default-500">
+                                <p className="text-xs text-muted">
                                   {t("lastUpdated", {
                                     date: new Date(
                                       item.updatedAt,
@@ -244,7 +234,7 @@ export default function LegalInformationSection() {
                             <div className="flex gap-2">
                               <Button
                                 size="sm"
-                                variant="light"
+                                variant="ghost"
                                 isIconOnly
                                 aria-label={t("aria.edit")}
                                 onPress={() => openEditModal(item)}
@@ -253,8 +243,7 @@ export default function LegalInformationSection() {
                               </Button>
                               <Button
                                 size="sm"
-                                variant="light"
-                                color="danger"
+                                variant="danger-soft"
                                 isIconOnly
                                 aria-label={t("aria.delete")}
                                 onPress={() => handleDelete(item.id)}
@@ -262,13 +251,13 @@ export default function LegalInformationSection() {
                                 <Trash2 size={18} />
                               </Button>
                             </div>
-                          </CardHeader>
-                          <CardBody>
+                          </Card.Header>
+                          <Card.Content>
                             <div
                               className="prose prose-sm dark:prose-invert max-w-none line-clamp-3"
                               dangerouslySetInnerHTML={{ __html: item.content }}
                             />
-                          </CardBody>
+                          </Card.Content>
                         </Card>
                       </div>
                     )}
@@ -282,71 +271,74 @@ export default function LegalInformationSection() {
 
         {localItems?.length === 0 && (
           <Card>
-            <CardBody className="text-center py-12">
-              <p className="text-default-500">{t("empty")}</p>
-            </CardBody>
+            <Card.Content className="text-center py-12">
+              <p className="text-muted">{t("empty")}</p>
+            </Card.Content>
           </Card>
         )}
       </div>
 
-      <Modal
+      <Modal.Backdrop
         isOpen={isModalOpen}
-        onClose={closeModal}
-        size="5xl"
-        scrollBehavior="inside"
+        onOpenChange={(open) => {
+          if (!open) closeModal();
+        }}
       >
-        <ModalContent>
-          <ModalHeader>
-            {editingItem ? t("modal.editTitle") : t("modal.createTitle")}
-          </ModalHeader>
-          <ModalBody>
-            <div className="space-y-4">
-              <Input
-                label={t("fields.label.label")}
-                placeholder={t("fields.label.placeholder")}
-                value={formData.label}
-                onValueChange={(value) =>
-                  setFormData({ ...formData, label: value })
-                }
-                isRequired
-              />
-
-              <div>
-                <label className="text-sm font-medium mb-2 block">
-                  {t("fields.content")}
-                </label>
-                <RichTextEditor
-                  content={formData.content}
-                  onChange={(content) => setFormData({ ...formData, content })}
+        <Modal.Container size="lg" scroll="inside">
+          <Modal.Dialog className="sm:max-w-5xl">
+            <Modal.Header>
+              <Modal.Heading>
+                {editingItem ? t("modal.editTitle") : t("modal.createTitle")}
+              </Modal.Heading>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="space-y-4">
+                <TextInputField
+                  label={t("fields.label.label")}
+                  placeholder={t("fields.label.placeholder")}
+                  value={formData.label}
+                  onChange={(value) =>
+                    setFormData({ ...formData, label: value })
+                  }
+                  isRequired
                 />
-              </div>
 
-              <Switch
-                isSelected={formData.enabled}
-                onValueChange={(enabled) =>
-                  setFormData({ ...formData, enabled })
-                }
+                <div>
+                  <label className="text-sm font-medium mb-2 block">
+                    {t("fields.content")}
+                  </label>
+                  <RichTextEditor
+                    content={formData.content}
+                    onChange={(content) =>
+                      setFormData({ ...formData, content })
+                    }
+                  />
+                </div>
+
+                <SwitchField
+                  isSelected={formData.enabled}
+                  onChange={(enabled) => setFormData({ ...formData, enabled })}
+                >
+                  {t("fields.enabled")}
+                </SwitchField>
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="ghost" onPress={closeModal}>
+                <X size={18} />
+                {t("actions.cancel")}
+              </Button>
+              <PendingButton
+                onPress={handleSubmit}
+                isPending={createMutation.isPending || updateMutation.isPending}
               >
-                {t("fields.enabled")}
-              </Switch>
-            </div>
-          </ModalBody>
-          <ModalFooter>
-            <Button variant="light" onPress={closeModal}>
-              <X size={18} />
-              {t("actions.cancel")}
-            </Button>
-            <Button
-              color="primary"
-              onPress={handleSubmit}
-              isLoading={createMutation.isPending || updateMutation.isPending}
-            >
-              <Save size={18} />
-              {editingItem ? t("actions.update") : t("actions.create")}
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+                <Save size={18} />
+                {editingItem ? t("actions.update") : t("actions.create")}
+              </PendingButton>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </div>
   );
 }

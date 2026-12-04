@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  Input,
-  Switch,
-  Textarea,
-} from "@heroui/react";
+import { Button, Card } from "@heroui/react";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
+import { SwitchField } from "~/app/_components/ui/SwitchField";
+import { TextInputField } from "~/app/_components/ui/TextInputField";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { api } from "~/trpc/react";
@@ -88,17 +83,17 @@ export default function EditPlaylistForm({
 
   return (
     <Card>
-      <CardHeader className="flex gap-3">
-        <div className="flex flex-col">
-          <p className="text-md font-semibold">
-            {t("title", { name: playlist.name })}
-          </p>
-          <p className="text-small text-default-500">{t("subtitle")}</p>
-        </div>
-      </CardHeader>
-      <CardBody>
+      <Card.Header>
+        <Card.Title className="text-md font-semibold">
+          {t("title", { name: playlist.name })}
+        </Card.Title>
+        <Card.Description className="text-sm text-muted">
+          {t("subtitle")}
+        </Card.Description>
+      </Card.Header>
+      <Card.Content>
         <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
-          <Input
+          <TextInputField
             name="name"
             type="text"
             label={t("fields.name.label")}
@@ -106,56 +101,51 @@ export default function EditPlaylistForm({
             defaultValue={playlist.name}
             onChange={handleFormChange}
             isRequired
-            variant="bordered"
-            labelPlacement="outside"
             maxLength={100}
           />
 
-          <Textarea
+          <TextInputField
             name="description"
             label={t("fields.description.label")}
             placeholder={t("fields.description.placeholder")}
             defaultValue={playlist.description ?? ""}
-            variant="bordered"
-            labelPlacement="outside"
             onChange={handleFormChange}
             maxLength={500}
-            minRows={3}
+            multiline
+            rows={3}
           />
 
-          <Switch
+          <SwitchField
             name="isPublic"
             defaultSelected={playlist.isPublic}
             size="sm"
-            color="primary"
             onChange={handleFormChange}
           >
             {t("fields.isPublic.label")}
-          </Switch>
+          </SwitchField>
 
           {error && <p className="text-danger text-sm">{error}</p>}
 
           <div className="flex gap-2 justify-between">
             <Button
-              color="default"
-              variant="light"
+              variant="ghost"
               onPress={() => {
                 handleNavigationAttempt("/");
               }}
             >
               {t("actions.cancel")}
             </Button>
-            <Button
+            <PendingButton
               type="submit"
-              color="primary"
-              startContent={<Save size={16} />}
-              isLoading={updatePlaylistMutation.isPending}
+              variant="primary"
+              isPending={updatePlaylistMutation.isPending}
             >
+              {!updatePlaylistMutation.isPending && <Save size={16} />}
               {t("actions.save")}
-            </Button>
+            </PendingButton>
           </div>
         </form>
-      </CardBody>
+      </Card.Content>
       <UnsavedChangesModal
         isOpen={showModal}
         onClose={() => setShowModal(false)}

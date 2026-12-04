@@ -1,4 +1,4 @@
-import { Card, CardBody } from "@heroui/card";
+import { Card } from "@heroui/react";
 import { MailCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -14,11 +14,11 @@ export default async function VerifyRequest() {
   return (
     <div className="container mx-auto max-w-md py-8">
       <Card>
-        <CardBody className="items-center gap-3 p-8 text-center">
-          <MailCheck className="h-10 w-10 text-primary" />
+        <Card.Content className="items-center gap-3 p-8 text-center">
+          <MailCheck className="h-10 w-10 text-accent" />
           <h1 className="text-2xl font-bold">{t("title")}</h1>
-          <p className="text-default-500">{t("description")}</p>
-        </CardBody>
+          <p className="text-muted">{t("description")}</p>
+        </Card.Content>
       </Card>
     </div>
   );

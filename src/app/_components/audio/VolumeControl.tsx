@@ -49,30 +49,34 @@ export default function VolumeControl({
       <Button
         isIconOnly
         size="lg"
-        color="default"
-        variant="flat"
+        variant="tertiary"
         onPress={() => setShowSlider(!showSlider)}
         isDisabled={isDisabled}
         aria-label={t("volume.toggleLabel")}
-        startContent={<Volume2 size={24} />}
-      />
+        aria-expanded={showSlider}
+      >
+        <Volume2 size={24} />
+      </Button>
 
       {showSlider && (
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-default-100 border border-default-200 rounded-lg shadow-lg p-3 min-w-[200px]">
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-surface-secondary border border-separator rounded-lg shadow-lg p-3 min-w-[200px]">
           <div className="flex items-center gap-3">
             <Slider
-              size="sm"
               step={1}
               minValue={0}
               maxValue={100}
               value={volume}
               onChange={handleChange}
               className="flex-1"
-              color="primary"
               isDisabled={isDisabled}
               aria-label={t("volume.ariaLabel")}
-            />
-            <span className="text-xs text-default-500 min-w-12">{volume}%</span>
+            >
+              <Slider.Track>
+                <Slider.Fill />
+                <Slider.Thumb />
+              </Slider.Track>
+            </Slider>
+            <span className="text-xs text-muted min-w-12">{volume}%</span>
           </div>
         </div>
       )}

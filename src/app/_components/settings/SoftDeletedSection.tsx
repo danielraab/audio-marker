@@ -1,10 +1,8 @@
 "use client";
 
 import { api } from "~/trpc/react";
-import { Button } from "@heroui/button";
-import { Card, CardBody } from "@heroui/card";
-import { Spinner } from "@heroui/spinner";
-import { Popover, PopoverTrigger, PopoverContent } from "@heroui/popover";
+import { Button, Card, Spinner, Popover } from "@heroui/react";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
 import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -75,11 +73,12 @@ export default function SoftDeletedSection() {
   if (isLoading) {
     return (
       <Card>
-        <CardBody>
-          <div className="flex min-h-[400px] items-center justify-center">
-            <Spinner size="lg" label={t("loading")} />
+        <Card.Content>
+          <div className="flex min-h-[400px] flex-col items-center justify-center gap-2">
+            <Spinner size="lg" />
+            <span className="text-sm text-muted">{t("loading")}</span>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     );
   }
@@ -90,20 +89,20 @@ export default function SoftDeletedSection() {
         <h2 className="text-2xl font-bold mb-4">{t("audios.title")}</h2>
         {!audios || audios.length === 0 ? (
           <Card>
-            <CardBody>
-              <p className="text-default-500">{t("audios.empty")}</p>
-            </CardBody>
+            <Card.Content>
+              <p className="text-muted">{t("audios.empty")}</p>
+            </Card.Content>
           </Card>
         ) : (
           <div className="space-y-2">
             {audios.map((audio) => (
               <Card key={audio.id}>
-                <CardBody>
+                <Card.Content>
                   <div className="flex flex-wrap justify-center items-center gap-3">
                     <div className="flex items-center gap-2 flex-1 min-w-50">
                       <div className="flex-1">
                         <h3 className="font-medium">{audio.name}</h3>
-                        <p className="text-sm text-default-500">
+                        <p className="text-sm text-muted">
                           {t("by")} {audio.createdBy?.name ?? t("unknown")} •{" "}
                           {t("deletedOn")}{" "}
                           {audio.deletedAt
@@ -111,61 +110,60 @@ export default function SoftDeletedSection() {
                             : t("unknown")}
                         </p>
                       </div>
-                      <Popover placement="top">
-                        <PopoverTrigger>
-                          <Button
-                            isIconOnly
-                            variant="light"
-                            size="sm"
-                            className="text-default-400 hover:text-default-600"
-                          >
-                            <Info className="w-4 h-4" />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="p-3">
-                          <div className="space-y-2">
-                            <div>
-                              <p className="text-xs font-medium text-default-600">
-                                {t("audios.originalFilename")}
-                              </p>
-                              <p className="font-mono text-xs text-default-800">
-                                {audio.originalFileName}
-                              </p>
+                      <Popover>
+                        <Button
+                          isIconOnly
+                          variant="ghost"
+                          size="sm"
+                          className="text-muted"
+                          aria-label={t("audios.fileDetails")}
+                        >
+                          <Info className="w-4 h-4" />
+                        </Button>
+                        <Popover.Content placement="top" className="p-3">
+                          <Popover.Dialog aria-label={t("audios.fileDetails")}>
+                            <div className="space-y-2">
+                              <div>
+                                <p className="text-xs font-medium text-muted">
+                                  {t("audios.originalFilename")}
+                                </p>
+                                <p className="font-mono text-xs text-foreground">
+                                  {audio.originalFileName}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-xs font-medium text-muted">
+                                  {t("audios.filePath")}
+                                </p>
+                                <p className="font-mono text-xs text-foreground">
+                                  {audio.filePath}
+                                </p>
+                              </div>
                             </div>
-                            <div>
-                              <p className="text-xs font-medium text-default-600">
-                                {t("audios.filePath")}
-                              </p>
-                              <p className="font-mono text-xs text-default-800">
-                                {audio.filePath}
-                              </p>
-                            </div>
-                          </div>
-                        </PopoverContent>
+                          </Popover.Dialog>
+                        </Popover.Content>
                       </Popover>
                     </div>
                     <div className="flex gap-2">
-                      <Button
-                        color="success"
-                        variant="bordered"
+                      <PendingButton
+                        variant="outline"
                         size="sm"
-                        isLoading={recoverAudioMutation.isPending}
-                        onClick={() => handleRecoverAudio(audio.id)}
+                        isPending={recoverAudioMutation.isPending}
+                        onPress={() => handleRecoverAudio(audio.id)}
                       >
                         {t("actions.recover")}
-                      </Button>
-                      <Button
-                        color="danger"
-                        variant="bordered"
+                      </PendingButton>
+                      <PendingButton
+                        variant="danger-soft"
                         size="sm"
-                        isLoading={deleteAudioMutation.isPending}
-                        onClick={() => handleDeleteAudio(audio.id)}
+                        isPending={deleteAudioMutation.isPending}
+                        onPress={() => handleDeleteAudio(audio.id)}
                       >
                         {t("actions.deletePermanently")}
-                      </Button>
+                      </PendingButton>
                     </div>
                   </div>
-                </CardBody>
+                </Card.Content>
               </Card>
             ))}
           </div>
@@ -176,19 +174,19 @@ export default function SoftDeletedSection() {
         <h2 className="text-2xl font-bold mb-4">{t("playlists.title")}</h2>
         {!playlists || playlists.length === 0 ? (
           <Card>
-            <CardBody>
-              <p className="text-default-500">{t("playlists.empty")}</p>
-            </CardBody>
+            <Card.Content>
+              <p className="text-muted">{t("playlists.empty")}</p>
+            </Card.Content>
           </Card>
         ) : (
           <div className="space-y-2">
             {playlists.map((playlist) => (
               <Card key={playlist.id}>
-                <CardBody>
+                <Card.Content>
                   <div className="flex justify-between items-center">
                     <div>
                       <h3 className="font-medium">{playlist.name}</h3>
-                      <p className="text-sm text-default-500">
+                      <p className="text-sm text-muted">
                         {t("by")} {playlist.createdBy?.name ?? t("unknown")} •{" "}
                         {t("deletedOn")}{" "}
                         {playlist.deletedAt
@@ -197,27 +195,25 @@ export default function SoftDeletedSection() {
                       </p>
                     </div>
                     <div className="flex gap-2">
-                      <Button
-                        color="success"
-                        variant="bordered"
+                      <PendingButton
+                        variant="outline"
                         size="sm"
-                        isLoading={recoverPlaylistMutation.isPending}
-                        onClick={() => handleRecoverPlaylist(playlist.id)}
+                        isPending={recoverPlaylistMutation.isPending}
+                        onPress={() => handleRecoverPlaylist(playlist.id)}
                       >
                         {t("actions.recover")}
-                      </Button>
-                      <Button
-                        color="danger"
-                        variant="bordered"
+                      </PendingButton>
+                      <PendingButton
+                        variant="danger-soft"
                         size="sm"
-                        isLoading={deletePlaylistMutation.isPending}
-                        onClick={() => handleDeletePlaylist(playlist.id)}
+                        isPending={deletePlaylistMutation.isPending}
+                        onPress={() => handleDeletePlaylist(playlist.id)}
                       >
                         {t("actions.deletePermanently")}
-                      </Button>
+                      </PendingButton>
                     </div>
                   </div>
-                </CardBody>
+                </Card.Content>
               </Card>
             ))}
           </div>

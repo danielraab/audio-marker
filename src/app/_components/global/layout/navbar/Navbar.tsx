@@ -1,6 +1,5 @@
 "use client";
 
-import { Navbar as HeroNavbar, NavbarBrand } from "@heroui/navbar";
 import UserMenu from "./User";
 import Link from "next/link";
 import Image from "next/image";
@@ -18,9 +17,8 @@ export default function Navbar({
   const t = useTranslations("Navbar");
 
   return (
-    <HeroNavbar isBordered>
-      {/* Left side - Logo */}
-      <NavbarBrand className="grow-0">
+    <header className="sticky top-0 z-40 w-full border-b border-separator bg-background/70 backdrop-blur-lg">
+      <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6">
         <Link href="/" className="flex items-center gap-2">
           {logoSrc ? (
             <Image
@@ -41,9 +39,9 @@ export default function Navbar({
           )}
           <span className="font-bold text-inherit">{title}</span>
         </Link>
-      </NavbarBrand>
 
-      <UserMenu />
-    </HeroNavbar>
+        <UserMenu />
+      </nav>
+    </header>
   );
 }

@@ -1,18 +1,17 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   Button,
-  Input,
   Card,
-  CardBody,
-  CardHeader,
   Chip,
-  Spinner,
-  Progress,
-  Textarea,
+  Description,
+  Label,
+  ProgressBar,
 } from "@heroui/react";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
+import { TextInputField } from "~/app/_components/ui/TextInputField";
 import { useRouter } from "next/navigation";
 import { Music4, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -27,6 +26,8 @@ export default function CreateAudioForm() {
     "",
   );
   const [message, setMessage] = useState<string>("");
+  const fileInputId = useId();
+  const fileDescriptionId = useId();
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const router = useRouter();
@@ -155,11 +156,8 @@ export default function CreateAudioForm() {
   if (!isExpanded) {
     return (
       <div className="max-w-4xl mx-auto">
-        <Button
-          color="primary"
-          startContent={<Plus size={16} />}
-          onPress={() => setIsExpanded(true)}
-        >
+        <Button variant="primary" onPress={() => setIsExpanded(true)}>
+          <Plus size={16} />
           {t("title")} <Music4 />
         </Button>
       </div>
@@ -168,95 +166,85 @@ export default function CreateAudioForm() {
 
   return (
     <Card className="max-w-xl mx-auto">
-      <CardHeader className="flex gap-3">
-        <div className="flex flex-col">
-          <p className="text-md font-semibold">{t("title")}</p>
-          <p className="text-small text-default-500">{t("subtitle")}</p>
-        </div>
-      </CardHeader>
-      <CardBody>
+      <Card.Header>
+        <Card.Title className="text-md font-semibold">{t("title")}</Card.Title>
+        <Card.Description className="text-sm text-muted">
+          {t("subtitle")}
+        </Card.Description>
+      </Card.Header>
+      <Card.Content>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input
-            type="file"
-            accept="audio/mpeg,audio/mp3,.mp3"
-            onChange={handleFileChange}
-            label={t("fileLabel")}
-            labelPlacement="outside"
-            variant="bordered"
-            isRequired
-            description={
-              file
+          <div className="flex flex-col gap-1">
+            <Label htmlFor={fileInputId} isRequired>
+              {t("fileLabel")}
+            </Label>
+            <input
+              id={fileInputId}
+              type="file"
+              accept="audio/mpeg,audio/mp3,.mp3"
+              onChange={handleFileChange}
+              required
+              aria-describedby={fileDescriptionId}
+              className="w-full cursor-pointer rounded-xl border border-field-border bg-field p-2 text-sm text-field-foreground hover:border-accent/30 file:mr-4 file:rounded-full file:border-0 file:bg-accent-soft file:px-3 file:py-1 file:text-sm file:font-medium file:text-accent"
+            />
+            <Description id={fileDescriptionId}>
+              {file
                 ? t("selectedFile", { fileName: file.name })
-                : t("selectFile")
-            }
-            classNames={{
-              input:
-                "file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100 cursor-pointer",
-              inputWrapper: "hover:border-primary-300",
-            }}
-          />
+                : t("selectFile")}
+            </Description>
+          </div>
 
-          <Input
+          <TextInputField
             type="text"
             label={t("namePlaceholder")}
             placeholder={t("namePlaceholder")}
             value={audioName}
-            onValueChange={setAudioName}
+            onChange={setAudioName}
             isRequired
-            variant="bordered"
-            labelPlacement="outside"
             autoFocus
           />
 
-          <Textarea
+          <TextInputField
             label={t("descriptionLabel")}
             placeholder={t("descriptionPlaceholder")}
             value={description}
-            onValueChange={setDescription}
-            variant="bordered"
-            labelPlacement="outside"
+            onChange={setDescription}
             maxLength={500}
-            minRows={3}
+            multiline
+            rows={3}
           />
 
           <div className="flex justify-between gap-2">
             <Button
               onPress={() => setIsExpanded(false)}
               type="button"
-              variant="light"
+              variant="ghost"
               isDisabled={isUploading}
-              startContent={
-                isUploading ? <Spinner size="sm" color="white" /> : null
-              }
             >
               {t("cancel")}
             </Button>
-            <Button
+            <PendingButton
               type="submit"
-              color="primary"
-              isDisabled={isUploading}
-              startContent={
-                isUploading ? <Spinner size="sm" color="white" /> : null
-              }
+              variant="primary"
+              isPending={isUploading}
             >
               {isUploading ? t("uploading") : t("uploadButton")}
-            </Button>
+            </PendingButton>
           </div>
 
           {status === "uploading" && uploadProgress > 0 && (
-            <Progress
+            <ProgressBar
               value={uploadProgress}
-              color="primary"
+              color="accent"
               size="sm"
-              label={t("uploading")}
-              showValueLabel={true}
               className="w-full"
-              classNames={{
-                base: "w-full",
-                track: "h-2",
-                indicator: "h-2",
-              }}
-            />
+            >
+              <Label>{t("uploading")}</Label>
+              <ProgressBar.Output />
+              <ProgressBar.Track>
+                <ProgressBar.Fill />
+              </ProgressBar.Track>
+            </ProgressBar>
           )}
 
           {status && status !== "uploading" && (
@@ -268,14 +256,14 @@ export default function CreateAudioForm() {
                     ? "danger"
                     : "default"
               }
-              variant="flat"
+              variant="soft"
               className="w-full justify-center"
             >
               {message}
             </Chip>
           )}
         </form>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

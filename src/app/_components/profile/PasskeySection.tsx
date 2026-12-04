@@ -1,9 +1,8 @@
 "use client";
 
-import { Button } from "@heroui/button";
-import { Card, CardBody } from "@heroui/card";
-import { Input } from "@heroui/input";
-import { Spinner } from "@heroui/spinner";
+import { Card, Spinner } from "@heroui/react";
+import { TextInputField } from "~/app/_components/ui/TextInputField";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
 import { Info, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -71,29 +70,29 @@ export default function PasskeySection() {
   return (
     <section>
       <h2 className="mb-1 text-2xl font-bold">{t("title")}</h2>
-      <p className="mb-4 text-default-500">{t("description")}</p>
+      <p className="mb-4 text-muted">{t("description")}</p>
 
       <Card className="mb-4">
-        <CardBody className="gap-3">
+        <Card.Content className="gap-3">
           <div className="flex flex-wrap items-end gap-2">
-            <Input
+            <TextInputField
               className="min-w-50 flex-1"
+              fullWidth={false}
               label={t("add.labelField")}
               placeholder={t("add.labelPlaceholder")}
               value={label}
-              onValueChange={setLabel}
+              onChange={setLabel}
               maxLength={PASSKEY_LABEL_MAX_LENGTH}
               isDisabled={!isWindowOpen || isLimitReached}
             />
-            <Button
-              color="primary"
-              startContent={!isRegistering && <Plus className="h-4 w-4" />}
-              isLoading={isRegistering}
+            <PendingButton
+              isPending={isRegistering}
               isDisabled={!isWindowOpen || isLimitReached}
               onPress={() => void handleAddPasskey()}
             >
+              {!isRegistering && <Plus className="h-4 w-4" />}
               {t("add.button")}
-            </Button>
+            </PendingButton>
           </div>
           {isLimitReached ? (
             <InfoText>
@@ -115,11 +114,11 @@ export default function PasskeySection() {
             <InfoText>{t("info.windowClosed")}</InfoText>
           )}
           {error && (
-            <div className="rounded-lg bg-danger-50 p-3 text-sm text-danger">
+            <div className="rounded-lg bg-danger-soft p-3 text-sm text-danger">
               {error}
             </div>
           )}
-        </CardBody>
+        </Card.Content>
       </Card>
 
       {isLoading ? (
@@ -128,7 +127,7 @@ export default function PasskeySection() {
         </div>
       ) : data && data.passkeys.length > 0 ? (
         <div className="space-y-2">
-          <p className="text-sm text-default-500">
+          <p className="text-sm text-muted">
             {t("count", { count: data.passkeys.length, max: data.maxPasskeys })}
           </p>
           {data.passkeys.map((passkey) => (
@@ -137,9 +136,9 @@ export default function PasskeySection() {
         </div>
       ) : (
         <Card>
-          <CardBody>
-            <p className="text-default-500">{t("empty")}</p>
-          </CardBody>
+          <Card.Content>
+            <p className="text-muted">{t("empty")}</p>
+          </Card.Content>
         </Card>
       )}
     </section>
@@ -148,7 +147,7 @@ export default function PasskeySection() {
 
 function InfoText({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex items-start gap-2 text-sm text-default-500">
+    <p className="flex items-start gap-2 text-sm text-muted">
       <Info className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{children}</span>
     </p>

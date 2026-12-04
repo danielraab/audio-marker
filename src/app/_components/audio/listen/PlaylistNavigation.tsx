@@ -1,6 +1,7 @@
 "use client";
 
-import { Card, CardBody, Button, Chip, Switch } from "@heroui/react";
+import { Card, Button, Chip } from "@heroui/react";
+import { SwitchField } from "~/app/_components/ui/SwitchField";
 import {
   ChevronLeft,
   ChevronRight,
@@ -61,26 +62,26 @@ export function PlaylistNavigation({
 
   return (
     <Card className="shadow-sm w-full">
-      <CardBody className="gap-3">
+      <Card.Content className="gap-3">
         {/* Header with playlist name */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <Button
               isIconOnly
               size="sm"
-              variant="light"
+              variant="ghost"
               onPress={() => setIsExpanded(!isExpanded)}
               aria-label={isExpanded ? t("collapse") : t("expand")}
             >
               {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
             </Button>
-            <List size={18} className="text-primary flex-shrink-0" />
+            <List size={18} className="text-accent flex-shrink-0" />
             <h3 className="text-md font-semibold truncate">{playlist.name}</h3>
           </div>
           <Chip
             size="sm"
-            variant="flat"
-            color="secondary"
+            variant="soft"
+            color="accent"
             className="self-start sm:self-center"
           >
             {t("position", {
@@ -104,23 +105,23 @@ export function PlaylistNavigation({
                     key={playlistAudio.audio.id}
                     className={`flex items-center gap-2 p-2 rounded-lg transition-colors ${
                       isCurrent
-                        ? "bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800"
-                        : "hover:bg-default-100 cursor-pointer"
+                        ? "bg-accent-soft dark:bg-accent/20 border border-accent/30 dark:border-accent/30"
+                        : "hover:bg-surface-secondary cursor-pointer"
                     }`}
                     onClick={() =>
                       !isCurrent && onNavigate(playlistAudio.audio.id)
                     }
                   >
-                    <span className="text-xs text-default-500 min-w-[2rem] text-right">
+                    <span className="text-xs text-muted min-w-[2rem] text-right">
                       {actualIndex + 1}.
                     </span>
                     <span
-                      className={`text-sm flex-1 truncate ${isCurrent ? "font-semibold text-primary" : ""}`}
+                      className={`text-sm flex-1 truncate ${isCurrent ? "font-semibold text-accent" : ""}`}
                     >
                       {playlistAudio.audio.name}
                     </span>
                     {isCurrent && (
-                      <Chip size="sm" color="primary" variant="flat">
+                      <Chip size="sm" color="accent" variant="soft">
                         {t("playing")}
                       </Chip>
                     )}
@@ -130,38 +131,38 @@ export function PlaylistNavigation({
             </div>
 
             {/* Navigation buttons and autoplay */}
-            <div className="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-default-200">
+            <div className="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-separator">
               <Button
                 size="sm"
-                variant="flat"
-                startContent={<ChevronLeft size={16} />}
+                variant="tertiary"
                 onPress={handlePrev}
                 isDisabled={!hasPrev}
               >
+                <ChevronLeft size={16} />
                 {t("previous")}
               </Button>
 
-              <Switch
+              <SwitchField
                 size="sm"
                 isSelected={autoplayEnabled}
-                onValueChange={onAutoplayToggle}
+                onChange={onAutoplayToggle}
               >
                 <span className="text-sm">{t("autoplay")}</span>
-              </Switch>
+              </SwitchField>
 
               <Button
                 size="sm"
-                variant="flat"
-                endContent={<ChevronRight size={16} />}
+                variant="tertiary"
                 onPress={handleNext}
                 isDisabled={!hasNext}
               >
                 {t("next")}
+                <ChevronRight size={16} />
               </Button>
             </div>
           </>
         )}
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

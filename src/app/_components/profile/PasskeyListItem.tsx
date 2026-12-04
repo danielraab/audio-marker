@@ -1,8 +1,7 @@
 "use client";
 
-import { Button } from "@heroui/button";
-import { Card, CardBody } from "@heroui/card";
-import { Input } from "@heroui/input";
+import { TextField, Button, Card, Input } from "@heroui/react";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
 import { Check, KeyRound, Pencil, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -44,7 +43,7 @@ export default function PasskeyListItem({ passkey }: { passkey: Passkey }) {
 
   return (
     <Card>
-      <CardBody>
+      <Card.Content>
         <div className="flex flex-wrap items-center gap-3">
           <VendorIcon vendor={passkey.vendor} />
           <div className="min-w-50 flex-1">
@@ -56,29 +55,29 @@ export default function PasskeyListItem({ passkey }: { passkey: Passkey }) {
                   renameMutation.mutate({ id: passkey.id, label });
                 }}
               >
-                <Input
-                  size="sm"
+                <TextField
                   aria-label={t("add.labelField")}
-                  placeholder={t("add.labelPlaceholder")}
                   value={label}
-                  onValueChange={setLabel}
+                  onChange={setLabel}
                   maxLength={PASSKEY_LABEL_MAX_LENGTH}
                   autoFocus
-                />
-                <Button
+                >
+                  <Input placeholder={t("add.labelPlaceholder")} />
+                </TextField>
+                <PendingButton
                   isIconOnly
                   size="sm"
-                  variant="light"
+                  variant="ghost"
                   type="submit"
                   aria-label={t("actions.save")}
-                  isLoading={renameMutation.isPending}
+                  isPending={renameMutation.isPending}
                 >
                   <Check className="h-4 w-4" />
-                </Button>
+                </PendingButton>
                 <Button
                   isIconOnly
                   size="sm"
-                  variant="light"
+                  variant="ghost"
                   aria-label={t("actions.cancel")}
                   onPress={cancelEditing}
                 >
@@ -88,7 +87,7 @@ export default function PasskeyListItem({ passkey }: { passkey: Passkey }) {
             ) : (
               <h3 className="font-medium">{passkey.label ?? vendorName}</h3>
             )}
-            <p className="text-sm text-default-500">
+            <p className="text-sm text-muted">
               {passkey.label && `${vendorName} • `}
               {t("createdOn", {
                 date: new Date(passkey.createdAt).toLocaleDateString(),
@@ -106,34 +105,33 @@ export default function PasskeyListItem({ passkey }: { passkey: Passkey }) {
               <Button
                 isIconOnly
                 size="sm"
-                variant="light"
+                variant="ghost"
                 aria-label={t("actions.rename")}
                 onPress={() => setIsEditing(true)}
               >
                 <Pencil className="h-4 w-4" />
               </Button>
-              <Button
+              <PendingButton
                 isIconOnly
                 size="sm"
-                variant="light"
-                color="danger"
+                variant="danger-soft"
                 aria-label={t("actions.delete")}
-                isLoading={deleteMutation.isPending}
+                isPending={deleteMutation.isPending}
                 onPress={handleDelete}
               >
                 <Trash2 className="h-4 w-4" />
-              </Button>
+              </PendingButton>
             </div>
           )}
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }
 
 function VendorIcon({ vendor }: { vendor: Passkey["vendor"] }) {
   if (!vendor.iconLight || !vendor.iconDark) {
-    return <KeyRound className="h-8 w-8 text-default-500" aria-hidden />;
+    return <KeyRound className="h-8 w-8 text-muted" aria-hidden />;
   }
   // Icons are data URIs from the AAGUID snapshot; rendering them as images prevents SVG script execution
   return (

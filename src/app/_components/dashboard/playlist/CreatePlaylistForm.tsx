@@ -1,15 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Button,
-  Input,
-  Switch,
-  Card,
-  CardBody,
-  CardHeader,
-  Textarea,
-} from "@heroui/react";
+import { Button, Card } from "@heroui/react";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
+import { SwitchField } from "~/app/_components/ui/SwitchField";
+import { TextInputField } from "~/app/_components/ui/TextInputField";
 import { ListMusic, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { api } from "~/trpc/react";
@@ -57,11 +52,8 @@ export function CreatePlaylistForm() {
   if (!isExpanded) {
     return (
       <div className="max-w-4xl mx-auto">
-        <Button
-          color="primary"
-          startContent={<Plus size={16} />}
-          onPress={() => setIsExpanded(true)}
-        >
+        <Button variant="primary" onPress={() => setIsExpanded(true)}>
+          <Plus size={16} />
           {t("cta")} <ListMusic />
         </Button>
       </div>
@@ -71,61 +63,64 @@ export function CreatePlaylistForm() {
   return (
     <div className="max-w-4xl mx-auto">
       <Card>
-        <CardHeader>
-          <h3 className="text-lg font-semibold">{t("title")}</h3>
-        </CardHeader>
-        <CardBody>
+        <Card.Header>
+          <Card.Title className="text-lg font-semibold">
+            {t("title")}
+          </Card.Title>
+        </Card.Header>
+        <Card.Content>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
+            <TextInputField
               label={t("name.label")}
               placeholder={t("name.placeholder")}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={setName}
               isRequired
               maxLength={100}
               description={t("name.description")}
               autoFocus
             />
 
-            <Textarea
+            <TextInputField
               label={t("description.label")}
               placeholder={t("description.placeholder")}
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={setDescription}
               maxLength={500}
-              minRows={3}
+              multiline
+              rows={3}
             />
 
             <div className="flex items-center gap-2">
-              <Switch
+              <SwitchField
                 isSelected={isPublic}
-                onValueChange={setIsPublic}
+                onChange={setIsPublic}
                 size="sm"
               >
                 {t("visibility.makePublic")}
-              </Switch>
+              </SwitchField>
             </div>
 
             <div className="flex justify-betweens gap-2">
               <Button
                 type="button"
-                variant="light"
+                variant="ghost"
                 onPress={handleCancel}
                 isDisabled={createPlaylistMutation.isPending}
               >
                 {t("cancel")}
               </Button>
-              <Button
+              <PendingButton
                 type="submit"
-                color="primary"
-                isLoading={createPlaylistMutation.isPending}
+                variant="primary"
+                isPending={createPlaylistMutation.isPending}
                 isDisabled={!name.trim()}
               >
                 {t("submit")}
-              </Button>
+              </PendingButton>
             </div>
           </form>
-        </CardBody>
+        </Card.Content>
       </Card>
     </div>
   );

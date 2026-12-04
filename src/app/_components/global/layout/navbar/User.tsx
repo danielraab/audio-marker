@@ -1,13 +1,6 @@
 "use client";
 
-import { NavbarContent, NavbarItem } from "@heroui/navbar";
-import { Avatar } from "@heroui/avatar";
-import {
-  Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
-  DropdownItem,
-} from "@heroui/dropdown";
+import { Avatar, Dropdown, type Key, Label } from "@heroui/react";
 import { User, UserRound, LogIn, LogOut, Settings } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -16,88 +9,97 @@ import { authClient } from "~/lib/authClient";
 export default function UserMenu() {
   const { data: session, isPending } = authClient.useSession();
   const router = useRouter();
+  const t = useTranslations("Navbar.UserMenu");
 
   const handleSignOut = async () => {
     await authClient.signOut();
     router.push("/");
     router.refresh();
   };
-  const t = useTranslations("Navbar.UserMenu");
+
+  const handleAction = (key: Key) => {
+    switch (key) {
+      case "profile":
+        router.push("/profile");
+        break;
+      case "settings":
+        router.push("/settings");
+        break;
+      case "signout":
+        void handleSignOut();
+        break;
+      case "signin":
+        router.push("/signin");
+        break;
+    }
+  };
+
+  if (isPending) {
+    return <div className="h-8 w-8 animate-pulse rounded-full bg-default" />;
+  }
+
+  const user = session?.user;
 
   return (
-    <NavbarContent as="div" justify="end" className="grow-0">
-      <NavbarItem>
-        {isPending ? (
-          <div className="h-8 w-8 animate-pulse rounded-full bg-default-200" />
-        ) : session?.user ? (
-          <Dropdown placement="bottom-end">
-            <DropdownTrigger>
-              <Avatar
-                as="button"
-                src={session.user.image ?? undefined}
-                name={
-                  session.user.name || session.user.email || t("fallbackName")
-                }
-                size="sm"
-                className="transition-transform hover:scale-105"
-                radius="full"
-                fallback={<User className="h-4 w-4" />}
-              />
-            </DropdownTrigger>
-            <DropdownMenu aria-label={t("userMenuAriaLabel")} variant="flat">
-              <DropdownItem key="profile" className="h-14 gap-2">
-                <p className="font-semibold">{t("signedInAs")}</p>
-                <p className="font-semibold">{session.user.email}</p>
-              </DropdownItem>
-              <DropdownItem
-                key="userProfile"
-                startContent={<UserRound className="h-4 w-4" />}
-                onPress={() => router.push("/profile")}
-              >
-                {t("profile")}
-              </DropdownItem>
-              {session.user.isAdmin ? (
-                <DropdownItem
-                  key="settings"
-                  startContent={<Settings className="h-4 w-4" />}
-                  onPress={() => router.push("/settings")}
-                >
-                  {t("settings")}
-                </DropdownItem>
-              ) : null}
-              <DropdownItem
-                key="logout"
-                color="danger"
-                startContent={<LogOut className="h-4 w-4" />}
-                onPress={handleSignOut}
-              >
-                {t("signOut")}
-              </DropdownItem>
-            </DropdownMenu>
-          </Dropdown>
-        ) : (
-          <Dropdown placement="bottom-end">
-            <DropdownTrigger>
-              <Avatar
-                as="button"
-                size="sm"
-                className="transition-transform hover:scale-105"
-                radius="full"
-                fallback={<User className="h-4 w-4" />}
-              />
-            </DropdownTrigger>
-            <DropdownMenu aria-label={t("authMenuAriaLabel")}>
-              <DropdownItem
-                key="signin"
-                startContent={<LogIn className="h-4 w-4" />}
-                onPress={() => router.push("/signin")}
-              >
-                {t("signIn")}
-              </DropdownItem>
-            </DropdownMenu>
-          </Dropdown>
+    <Dropdown>
+      <Dropdown.Trigger
+        aria-label={user ? t("userMenuAriaLabel") : t("authMenuAriaLabel")}
+        className="rounded-full transition-transform hover:scale-105"
+      >
+        <Avatar size="sm">
+          {user?.image && (
+            <Avatar.Image
+              alt={user.name || user.email || t("fallbackName")}
+              src={user.image}
+            />
+          )}
+          <Avatar.Fallback>
+            <User className="h-4 w-4" />
+          </Avatar.Fallback>
+        </Avatar>
+      </Dropdown.Trigger>
+      <Dropdown.Popover placement="bottom end">
+        {user && (
+          <div className="px-3 pt-3 pb-1">
+            <p className="text-sm font-semibold">{t("signedInAs")}</p>
+            <p className="text-sm font-semibold">{user.email}</p>
+          </div>
         )}
-      </NavbarItem>
-    </NavbarContent>
+        <Dropdown.Menu
+          // Remount on sign-in/out: React Aria throws if an item's id changes in place.
+          key={user ? "user" : "guest"}
+          aria-label={user ? t("userMenuAriaLabel") : t("authMenuAriaLabel")}
+          onAction={handleAction}
+        >
+          {user ? (
+            <>
+              <Dropdown.Item id="profile" textValue={t("profile")}>
+                <UserRound className="size-4 shrink-0 text-muted" />
+                <Label>{t("profile")}</Label>
+              </Dropdown.Item>
+              {user.isAdmin ? (
+                <Dropdown.Item id="settings" textValue={t("settings")}>
+                  <Settings className="size-4 shrink-0 text-muted" />
+                  <Label>{t("settings")}</Label>
+                </Dropdown.Item>
+              ) : null}
+              <Dropdown.Item
+                id="signout"
+                textValue={t("signOut")}
+                variant="danger"
+              >
+                <LogOut className="size-4 shrink-0 text-danger" />
+                <Label>{t("signOut")}</Label>
+              </Dropdown.Item>
+            </>
+          ) : (
+            <Dropdown.Item id="signin" textValue={t("signIn")}>
+              <LogIn className="size-4 shrink-0 text-muted" />
+              <Label>{t("signIn")}</Label>
+            </Dropdown.Item>
+          )}
+        </Dropdown.Menu>
+      </Dropdown.Popover>
+    </Dropdown>
   );
 }

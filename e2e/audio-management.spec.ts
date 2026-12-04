@@ -40,7 +40,7 @@ test("stored markers can be added and deleted", async ({ page }) => {
   await reloadPage(page);
   await expect(marker).toBeVisible();
 
-  await page.getByTitle("Delete marker").click();
+  await page.getByRole("button", { name: "Delete marker" }).click();
   await expect(marker).toHaveCount(0);
   await expect(
     page.getByText("No markers added yet", { exact: false }),

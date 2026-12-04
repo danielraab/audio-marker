@@ -1,13 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  useDisclosure,
-} from "@heroui/react";
+import { Button, Card, useOverlayState } from "@heroui/react";
 import { Plus } from "lucide-react";
 import { api } from "~/trpc/react";
 import {
@@ -28,7 +22,7 @@ interface PlaylistEditContainerProps {
 export function PlaylistEditContainer({
   playlistId,
 }: PlaylistEditContainerProps) {
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const addAudioModal = useOverlayState();
   const [playlistAudios, setPlaylistAudios] = useState<
     PlaylistWithAudios["audios"]
   >([]);
@@ -107,34 +101,32 @@ export function PlaylistEditContainer({
     <div className="w-full max-w-4xl mx-auto py-4 sm:py-6 space-y-4 sm:space-y-6">
       {/* Audio Files */}
       <Card>
-        <CardHeader className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-2">
+        <Card.Header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-2">
           <h2 className="text-base sm:text-lg font-semibold">
             {t("title", { count: playlistAudios.length })}
           </h2>
           <Button
-            color="primary"
-            startContent={<Plus size={16} />}
-            onPress={onOpen}
+            onPress={addAudioModal.open}
             size="sm"
             className="w-full sm:w-auto"
           >
+            <Plus size={16} />
             {t("addAudio")}
           </Button>
-        </CardHeader>
-        <CardBody className="px-3 sm:px-6">
+        </Card.Header>
+        <Card.Content className="px-3 sm:px-6">
           {playlistAudios.length === 0 ? (
             <div className="text-center py-6 sm:py-8">
-              <p className="text-sm sm:text-base text-default-500">
+              <p className="text-sm sm:text-base text-muted">
                 {t("empty.noAudios")}
               </p>
               <Button
-                color="primary"
-                variant="light"
-                startContent={<Plus size={16} />}
-                onPress={onOpen}
+                variant="ghost"
+                onPress={addAudioModal.open}
                 size="sm"
                 className="mt-2 w-full sm:w-auto"
               >
+                <Plus size={16} />
                 {t("empty.addFirst")}
               </Button>
             </div>
@@ -179,13 +171,13 @@ export function PlaylistEditContainer({
               </Droppable>
             </DragDropContext>
           )}
-        </CardBody>
+        </Card.Content>
       </Card>
 
       {/* Add Audio Modal */}
       <AddAudioModal
-        isOpen={isOpen}
-        onClose={onClose}
+        isOpen={addAudioModal.isOpen}
+        onClose={addAudioModal.close}
         playlistId={playlistId}
         onAudioAdded={handleAudioAdded}
       />

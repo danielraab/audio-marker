@@ -42,7 +42,7 @@ export default async function ListenPage({ params }: ListenPageProps) {
           <div className="w-full flex justify-center gap-2 max-w-4xl px-4 mb-4">
             <Link
               href={`/audios/${audio.id}/edit`}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-accent bg-accent/10 hover:bg-accent/20 rounded-lg transition-colors"
             >
               <Edit size={18} />
               {t("editAudio")}

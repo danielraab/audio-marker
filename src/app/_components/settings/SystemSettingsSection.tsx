@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Chip } from "@heroui/chip";
-import { Spinner } from "@heroui/spinner";
-import { Button } from "@heroui/button";
-import { Textarea } from "@heroui/input";
+import { Card, Chip, Spinner } from "@heroui/react";
+import { TextInputField } from "~/app/_components/ui/TextInputField";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
 import { api } from "~/trpc/react";
 import { useTranslations } from "next-intl";
 
@@ -31,11 +29,12 @@ export default function SystemSettingsSection() {
   if (isRegStatusLoading || isHeadLoading) {
     return (
       <Card>
-        <CardBody>
-          <div className="flex min-h-[400px] items-center justify-center">
-            <Spinner size="lg" label={t("loading")} />
+        <Card.Content>
+          <div className="flex min-h-[400px] flex-col items-center justify-center gap-2">
+            <Spinner size="lg" />
+            <span className="text-sm text-muted">{t("loading")}</span>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     );
   }
@@ -50,62 +49,60 @@ export default function SystemSettingsSection() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader>
+        <Card.Header>
           <h3 className="text-lg font-semibold">{t("authSettings.title")}</h3>
-        </CardHeader>
-        <CardBody>
+        </Card.Header>
+        <Card.Content>
           <div className="flex flex-wrap gap-2 items-center justify-between">
             <div className="flex-1">
               <h4 className="text-sm font-medium">
                 {t("authSettings.emailRegistration.title")}
               </h4>
-              <p className="text-sm text-default-500">
+              <p className="text-sm text-muted">
                 {t("authSettings.emailRegistration.description", {
                   status: registrationEnabled
                     ? t("authSettings.status.enabled")
                     : t("authSettings.status.disabled"),
                 })}
               </p>
-              <p className="text-xs text-default-400 mt-2">
+              <p className="text-xs text-muted mt-2">
                 {t("authSettings.emailRegistration.note")}
               </p>
             </div>
             <Chip
               color={registrationEnabled ? "success" : "default"}
-              variant="flat"
+              variant="soft"
             >
               {registrationEnabled
                 ? t("authSettings.status.enabled")
                 : t("authSettings.status.disabled")}
             </Chip>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
 
       <Card>
-        <CardHeader>
+        <Card.Header>
           <h3 className="text-lg font-semibold">{t("headInjection.title")}</h3>
-        </CardHeader>
-        <CardBody className="gap-4">
-          <p className="text-sm text-default-500">
-            {t("headInjection.description")}
-          </p>
-          <Textarea
+        </Card.Header>
+        <Card.Content className="gap-4">
+          <p className="text-sm text-muted">{t("headInjection.description")}</p>
+          <TextInputField
             label={t("headInjection.label")}
             placeholder={t("headInjection.placeholder")}
             value={currentHead}
-            onValueChange={(v) => setHeadValue(v)}
-            minRows={6}
-            classNames={{ input: "font-mono text-sm" }}
+            onChange={setHeadValue}
+            multiline
+            rows={6}
+            inputClassName="font-mono text-sm"
           />
           <div className="flex justify-end">
-            <Button
-              color="primary"
+            <PendingButton
               onPress={handleSaveHead}
-              isLoading={setHeadMutation.isPending}
+              isPending={setHeadMutation.isPending}
             >
               {t("headInjection.save")}
-            </Button>
+            </PendingButton>
           </div>
           {setHeadMutation.isSuccess && (
             <p className="text-sm text-success">
@@ -117,7 +114,7 @@ export default function SystemSettingsSection() {
               {t("headInjection.saveError")}
             </p>
           )}
-        </CardBody>
+        </Card.Content>
       </Card>
     </div>
   );

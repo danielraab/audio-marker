@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "@heroui/button";
-import { Card, CardBody } from "@heroui/card";
-import { Input } from "@heroui/input";
+import { Card } from "@heroui/react";
+import { TextInputField } from "~/app/_components/ui/TextInputField";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
 import { KeyRound, LogIn, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -33,14 +33,14 @@ export default function SignInPage({
   return (
     <div className="container mx-auto max-w-md py-8">
       <Card>
-        <CardBody className="gap-6 p-6">
+        <Card.Content className="gap-6 p-6">
           <div>
             <h1 className="text-2xl font-bold">{t("title")}</h1>
-            <p className="mt-1 text-default-500">{t("description")}</p>
+            <p className="mt-1 text-muted">{t("description")}</p>
           </div>
 
           {errorMessage && (
-            <p role="alert" className="text-small text-danger">
+            <p role="alert" className="text-sm text-danger">
               {errorMessage}
             </p>
           )}
@@ -61,7 +61,7 @@ export default function SignInPage({
               onError={setErrorMessage}
             />
           )}
-        </CardBody>
+        </Card.Content>
       </Card>
     </div>
   );
@@ -90,14 +90,10 @@ function OAuthSignInButton({
   };
 
   return (
-    <Button
-      color="primary"
-      startContent={<LogIn className="h-4 w-4" />}
-      isLoading={isRedirecting}
-      onPress={handlePress}
-    >
+    <PendingButton isPending={isRedirecting} onPress={handlePress}>
+      <LogIn className="h-4 w-4" />
       {t("signInWith", { provider: providerName })}
-    </Button>
+    </PendingButton>
   );
 }
 
@@ -127,24 +123,20 @@ function EmailSignInForm({ callbackUrl }: CallbackProps) {
 
   return (
     <form className="flex flex-col gap-2" onSubmit={handleSubmit}>
-      <Input
+      <TextInputField
         type="email"
         name="email"
         label={t("email.label")}
         placeholder={t("email.placeholder")}
         autoComplete="email"
         value={email}
-        onValueChange={setEmail}
+        onChange={setEmail}
         isRequired
       />
-      <Button
-        type="submit"
-        variant="flat"
-        startContent={<Mail className="h-4 w-4" />}
-        isLoading={isSubmitting}
-      >
+      <PendingButton type="submit" variant="tertiary" isPending={isSubmitting}>
+        <Mail className="h-4 w-4" />
         {t("email.submit")}
-      </Button>
+      </PendingButton>
     </form>
   );
 }
@@ -183,13 +175,13 @@ function PasskeySignInButton({
   };
 
   return (
-    <Button
-      variant="bordered"
-      startContent={<KeyRound className="h-4 w-4" />}
-      isLoading={isSigningIn}
+    <PendingButton
+      variant="outline"
+      isPending={isSigningIn}
       onPress={handlePress}
     >
+      <KeyRound className="h-4 w-4" />
       {t("passkey")}
-    </Button>
+    </PendingButton>
   );
 }

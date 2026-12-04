@@ -464,7 +464,8 @@
       "title": "Soft gelöschte Audios",
       "empty": "Keine soft gelöschten Audios gefunden.",
       "originalFilename": "Originaldateiname:",
-      "filePath": "Dateipfad:"
+      "filePath": "Dateipfad:",
+      "fileDetails": "Dateidetails"
     },
     "playlists": {
       "title": "Soft gelöschte Playlists",
@@ -771,7 +772,22 @@
     }
   },
   "RichTextEditor": {
-    "enterUrl": "URL eingeben:"
+    "enterUrl": "URL eingeben:",
+    "toolbar": {
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "underline": "Unterstrichen",
+      "heading1": "Überschrift 1",
+      "heading2": "Überschrift 2",
+      "bulletList": "Aufzählung",
+      "orderedList": "Nummerierte Liste",
+      "alignLeft": "Linksbündig",
+      "alignCenter": "Zentriert",
+      "alignRight": "Rechtsbündig",
+      "link": "Link",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen"
+    }
   },
   "VerificationEmail": {
     "subject": "Bei {host} anmelden",
@@ -801,5 +817,10 @@
   "VerifyRequestPage": {
     "title": "Prüfe deine E-Mails",
     "description": "Ein Anmeldelink wurde an deine E-Mail-Adresse gesendet."
+  },
+  "Pagination": {
+    "previous": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "page": "Seite {page}"
   }
 }

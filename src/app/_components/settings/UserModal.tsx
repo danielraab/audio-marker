@@ -1,16 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/modal";
-import { Button } from "@heroui/button";
-import { Input } from "@heroui/input";
-import { Switch } from "@heroui/switch";
+import { Button, Modal, Switch } from "@heroui/react";
+import type { ReactNode } from "react";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
+import { TextInputField } from "~/app/_components/ui/TextInputField";
 import { api } from "~/trpc/react";
 import { Shield, Ban, KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -148,112 +142,142 @@ export default function UserModal({
     createUserMutation.isPending || updateUserMutation.isPending;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} placement="center">
-      <ModalContent>
-        <form onSubmit={handleSubmit}>
-          <ModalHeader className="flex flex-col gap-1">
-            {isEditMode ? t("title.edit") : t("title.add")}
-          </ModalHeader>
-          <ModalBody>
-            {errors.general && (
-              <div className="rounded-lg bg-danger-50 p-3 text-sm text-danger">
-                {errors.general}
-              </div>
-            )}
-
-            <Input
-              label={t("fields.name.label")}
-              placeholder={t("fields.name.placeholder")}
-              value={name}
-              onValueChange={setName}
-              isInvalid={!!errors.name}
-              errorMessage={errors.name}
-              isRequired
-              autoFocus
-            />
-
-            <Input
-              label={t("fields.email.label")}
-              placeholder={t("fields.email.placeholder")}
-              type="email"
-              value={email}
-              onValueChange={setEmail}
-              isInvalid={!!errors.email}
-              errorMessage={errors.email}
-              isRequired
-            />
-
-            <Switch
-              isSelected={isAdmin}
-              onValueChange={setIsAdmin}
-              classNames={{
-                base: "inline-flex flex-row-reverse w-full max-w-full bg-content1 hover:bg-content2 items-center justify-between cursor-pointer rounded-lg gap-2 p-4 border-2 border-transparent data-[selected=true]:border-warning",
-              }}
-            >
-              <div className="flex flex-col gap-1">
-                <p className="text-medium">{t("fields.isAdmin.label")}</p>
-                <p className="text-tiny text-default-400">
-                  {t("fields.isAdmin.description")}
-                </p>
-              </div>
-              {isAdmin && <Shield className="h-4 w-4 text-warning" />}
-            </Switch>
-
-            <Switch
-              isSelected={isDisabled}
-              onValueChange={setIsDisabled}
-              classNames={{
-                base: "inline-flex flex-row-reverse w-full max-w-full bg-content1 hover:bg-content2 items-center justify-between cursor-pointer rounded-lg gap-2 p-4 border-2 border-transparent data-[selected=true]:border-danger",
-              }}
-            >
-              <div className="flex flex-col gap-1">
-                <p className="text-medium">{t("fields.isDisabled.label")}</p>
-                <p className="text-tiny text-default-400">
-                  {t("fields.isDisabled.description")}
-                </p>
-              </div>
-              {isDisabled && <Ban className="h-4 w-4 text-danger" />}
-            </Switch>
-
-            {isEditMode && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-content1 p-4">
-                <div className="flex flex-col gap-1">
-                  <p className="text-medium">{t("passkeys.label")}</p>
-                  <p className="text-tiny text-default-400">
-                    {passkeysRevoked
-                      ? t("passkeys.revoked")
-                      : t("passkeys.description")}
-                  </p>
+    <Modal.Backdrop
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <Modal.Container placement="center">
+        <Modal.Dialog>
+          <form onSubmit={handleSubmit}>
+            <Modal.Header>
+              <Modal.Heading>
+                {isEditMode ? t("title.edit") : t("title.add")}
+              </Modal.Heading>
+            </Modal.Header>
+            <Modal.Body className="flex flex-col gap-4">
+              {errors.general && (
+                <div className="rounded-lg bg-danger-soft p-3 text-sm text-danger">
+                  {errors.general}
                 </div>
-                <Button
-                  color="danger"
-                  variant="bordered"
-                  size="sm"
-                  startContent={<KeyRound className="h-4 w-4" />}
-                  isLoading={revokeAllPasskeysMutation.isPending}
-                  isDisabled={passkeysRevoked}
-                  onPress={handleRevokeAllPasskeys}
-                >
-                  {t("passkeys.revokeAll")}
-                </Button>
-              </div>
-            )}
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              color="danger"
-              variant="light"
-              onPress={onClose}
-              isDisabled={isLoading}
-            >
-              {t("actions.cancel")}
-            </Button>
-            <Button color="primary" type="submit" isLoading={isLoading}>
-              {isEditMode ? t("actions.update") : t("actions.create")}
-            </Button>
-          </ModalFooter>
-        </form>
-      </ModalContent>
-    </Modal>
+              )}
+
+              <TextInputField
+                label={t("fields.name.label")}
+                placeholder={t("fields.name.placeholder")}
+                value={name}
+                onChange={setName}
+                errorMessage={errors.name}
+                isRequired
+                autoFocus
+              />
+
+              <TextInputField
+                label={t("fields.email.label")}
+                placeholder={t("fields.email.placeholder")}
+                type="email"
+                value={email}
+                onChange={setEmail}
+                errorMessage={errors.email}
+                isRequired
+              />
+
+              <CardSwitch
+                isSelected={isAdmin}
+                onChange={setIsAdmin}
+                label={t("fields.isAdmin.label")}
+                description={t("fields.isAdmin.description")}
+                selectedBorderClassName="data-[selected=true]:border-warning"
+                selectedIcon={<Shield className="h-4 w-4 text-warning" />}
+              />
+
+              <CardSwitch
+                isSelected={isDisabled}
+                onChange={setIsDisabled}
+                label={t("fields.isDisabled.label")}
+                description={t("fields.isDisabled.description")}
+                selectedBorderClassName="data-[selected=true]:border-danger"
+                selectedIcon={<Ban className="h-4 w-4 text-danger" />}
+              />
+
+              {isEditMode && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface p-4">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-base">{t("passkeys.label")}</p>
+                    <p className="text-xs text-muted">
+                      {passkeysRevoked
+                        ? t("passkeys.revoked")
+                        : t("passkeys.description")}
+                    </p>
+                  </div>
+                  <PendingButton
+                    variant="danger-soft"
+                    size="sm"
+                    isPending={revokeAllPasskeysMutation.isPending}
+                    isDisabled={passkeysRevoked}
+                    onPress={handleRevokeAllPasskeys}
+                  >
+                    <KeyRound className="h-4 w-4" />
+                    {t("passkeys.revokeAll")}
+                  </PendingButton>
+                </div>
+              )}
+            </Modal.Body>
+            <Modal.Footer>
+              <Button
+                variant="tertiary"
+                onPress={onClose}
+                isDisabled={isLoading}
+              >
+                {t("actions.cancel")}
+              </Button>
+              <PendingButton type="submit" isPending={isLoading}>
+                {isEditMode ? t("actions.update") : t("actions.create")}
+              </PendingButton>
+            </Modal.Footer>
+          </form>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
+  );
+}
+
+interface CardSwitchProps {
+  isSelected: boolean;
+  onChange: (isSelected: boolean) => void;
+  label: string;
+  description: string;
+  selectedBorderClassName: string;
+  selectedIcon: ReactNode;
+}
+
+function CardSwitch({
+  isSelected,
+  onChange,
+  label,
+  description,
+  selectedBorderClassName,
+  selectedIcon,
+}: CardSwitchProps) {
+  return (
+    <Switch
+      isSelected={isSelected}
+      onChange={onChange}
+      className={`w-full cursor-pointer rounded-lg border-2 border-transparent bg-surface p-4 hover:bg-surface-secondary ${selectedBorderClassName}`}
+    >
+      <Switch.Content className="flex w-full items-center justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <span className="text-base">{label}</span>
+          <span className="text-xs text-muted">{description}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          {isSelected && selectedIcon}
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+        </div>
+      </Switch.Content>
+    </Switch>
   );
 }

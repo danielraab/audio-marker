@@ -3,10 +3,9 @@
 import {
   Button,
   Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
-  DropdownItem,
-  useDisclosure,
+  type Key,
+  Label,
+  useOverlayState,
 } from "@heroui/react";
 import {
   MoreVertical,
@@ -34,7 +33,7 @@ export function AudioActionsDropdown({
   isDeleteDisabled = false,
 }: AudioActionsDropdownProps) {
   const [copySuccess, setCopySuccess] = useState(false);
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const addToPlaylistModal = useOverlayState();
   const t = useTranslations("AudioActionsDropdown");
 
   const handleCopyLink = useCallback(async () => {
@@ -48,80 +47,81 @@ export function AudioActionsDropdown({
     }
   }, [audioId]);
 
+  const handleAction = (key: Key) => {
+    if (key === "copy") void handleCopyLink();
+    else if (key === "add-to-playlist") addToPlaylistModal.open();
+    else if (key === "delete") onDeleteClick();
+  };
+
   return (
     <>
       <Dropdown>
-        <DropdownTrigger>
-          <Button
-            isIconOnly
-            size="sm"
-            variant="light"
-            aria-label={t("aria.actions")}
+        <Button
+          isIconOnly
+          size="sm"
+          variant="ghost"
+          aria-label={t("aria.actions")}
+        >
+          <MoreVertical size={16} />
+        </Button>
+        <Dropdown.Popover>
+          <Dropdown.Menu
+            aria-label={t("aria.menu")}
+            onAction={handleAction}
+            disabledKeys={isDeleteDisabled ? ["delete"] : []}
           >
-            <MoreVertical size={16} />
-          </Button>
-        </DropdownTrigger>
-        <DropdownMenu aria-label={t("aria.menu")}>
-          <DropdownItem
-            key="play"
-            startContent={<Play size={16} />}
-            href={`/audios/${audioId}/listen`}
-            className="text-success"
-            color="success"
-          >
-            {t("play")}
-          </DropdownItem>
-          <DropdownItem
-            key="copy"
-            startContent={
-              copySuccess ? <Check size={16} /> : <Link2 size={16} />
-            }
-            onPress={handleCopyLink}
-            className={copySuccess ? "text-success" : ""}
-          >
-            {copySuccess ? t("copied") : t("copyPlayLink")}
-          </DropdownItem>
-          <DropdownItem
-            key="edit"
-            startContent={<Edit size={16} />}
-            href={`/audios/${audioId}/edit`}
-            className="text-primary"
-            color="primary"
-          >
-            {t("edit")}
-          </DropdownItem>
-          <DropdownItem
-            key="statistics"
-            startContent={<BarChart3 size={16} />}
-            href={`/audios/${audioId}/statistics`}
-            className="text-warning"
-            color="warning"
-          >
-            {t("statistics")}
-          </DropdownItem>
-          <DropdownItem
-            key="add-to-playlist"
-            startContent={<ListMusic size={16} />}
-            onPress={onOpen}
-            className="text-secondary"
-            color="secondary"
-          >
-            {t("addToPlaylist")}
-          </DropdownItem>
-          <DropdownItem
-            key="delete"
-            className="text-danger"
-            color="danger"
-            startContent={<Trash2 size={16} />}
-            onPress={onDeleteClick}
-            isDisabled={isDeleteDisabled}
-          >
-            {t("delete")}
-          </DropdownItem>
-        </DropdownMenu>
+            <Dropdown.Item
+              id="play"
+              textValue={t("play")}
+              href={`/audios/${audioId}/listen`}
+            >
+              <Play size={16} className="shrink-0 text-success" />
+              <Label>{t("play")}</Label>
+            </Dropdown.Item>
+            <Dropdown.Item
+              id="copy"
+              textValue={copySuccess ? t("copied") : t("copyPlayLink")}
+            >
+              {copySuccess ? (
+                <Check size={16} className="shrink-0 text-success" />
+              ) : (
+                <Link2 size={16} className="shrink-0 text-muted" />
+              )}
+              <Label>{copySuccess ? t("copied") : t("copyPlayLink")}</Label>
+            </Dropdown.Item>
+            <Dropdown.Item
+              id="edit"
+              textValue={t("edit")}
+              href={`/audios/${audioId}/edit`}
+            >
+              <Edit size={16} className="shrink-0 text-accent" />
+              <Label>{t("edit")}</Label>
+            </Dropdown.Item>
+            <Dropdown.Item
+              id="statistics"
+              textValue={t("statistics")}
+              href={`/audios/${audioId}/statistics`}
+            >
+              <BarChart3 size={16} className="shrink-0 text-warning" />
+              <Label>{t("statistics")}</Label>
+            </Dropdown.Item>
+            <Dropdown.Item id="add-to-playlist" textValue={t("addToPlaylist")}>
+              <ListMusic size={16} className="shrink-0 text-accent" />
+              <Label>{t("addToPlaylist")}</Label>
+            </Dropdown.Item>
+            <Dropdown.Item id="delete" textValue={t("delete")} variant="danger">
+              <Trash2 size={16} className="shrink-0 text-danger" />
+              <Label>{t("delete")}</Label>
+            </Dropdown.Item>
+          </Dropdown.Menu>
+        </Dropdown.Popover>
       </Dropdown>
 
-      <AddToPlaylistModal isOpen={isOpen} onClose={onClose} audioId={audioId} />
+      <AddToPlaylistModal
+        isOpen={addToPlaylistModal.isOpen}
+        onClose={addToPlaylistModal.close}
+        audioId={audioId}
+      />
     </>
   );
 }

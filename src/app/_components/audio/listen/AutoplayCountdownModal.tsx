@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  Button,
-  Progress,
-} from "@heroui/react";
+import { Button, Modal, ProgressBar } from "@heroui/react";
 import { PlayCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -52,54 +44,55 @@ export function AutoplayCountdownModal({
   const progress = ((countdownSeconds - countdown) / countdownSeconds) * 100;
 
   return (
-    <Modal
+    <Modal.Backdrop
       isOpen={isOpen}
-      onClose={onCancel}
-      isDismissable={true}
-      hideCloseButton={false}
-      size="md"
+      onOpenChange={(open) => {
+        if (!open) onCancel();
+      }}
     >
-      <ModalContent>
-        <ModalHeader className="flex flex-col gap-1">{t("title")}</ModalHeader>
-        <ModalBody>
-          <div className="space-y-4">
-            <p className="text-center text-lg">
-              {t("message", { audioName: nextAudioName })}
-            </p>
+      <Modal.Container size="md">
+        <Modal.Dialog>
+          <Modal.CloseTrigger />
+          <Modal.Header>
+            <Modal.Heading>{t("title")}</Modal.Heading>
+          </Modal.Header>
+          <Modal.Body>
+            <div className="space-y-4">
+              <p className="text-center text-lg">
+                {t("message", { audioName: nextAudioName })}
+              </p>
 
-            <div className="text-center">
-              <span className="text-5xl font-bold text-primary">
-                {countdown}
-              </span>
-              <p className="text-sm text-default-500 mt-1">{t("seconds")}</p>
+              <div className="text-center">
+                <span className="text-5xl font-bold text-accent">
+                  {countdown}
+                </span>
+                <p className="text-sm text-muted mt-1">{t("seconds")}</p>
+              </div>
+
+              <ProgressBar
+                value={progress}
+                color="accent"
+                className="w-full"
+                aria-label={t("progressLabel")}
+              >
+                <ProgressBar.Track>
+                  <ProgressBar.Fill />
+                </ProgressBar.Track>
+              </ProgressBar>
             </div>
-
-            <Progress
-              value={progress}
-              color="primary"
-              className="w-full"
-              aria-label={t("progressLabel")}
-            />
-          </div>
-        </ModalBody>
-        <ModalFooter>
-          <Button
-            color="danger"
-            variant="light"
-            onPress={onCancel}
-            startContent={<X size={16} />}
-          >
-            {t("cancel")}
-          </Button>
-          <Button
-            color="primary"
-            onPress={onPlayNext}
-            startContent={<PlayCircle size={16} />}
-          >
-            {t("playNow")}
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="danger-soft" onPress={onCancel}>
+              <X size={16} />
+              {t("cancel")}
+            </Button>
+            <Button onPress={onPlayNext}>
+              <PlayCircle size={16} />
+              {t("playNow")}
+            </Button>
+          </Modal.Footer>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }
