@@ -5,9 +5,10 @@
  * Or in production: node --loader tsx scripts/create-admin.ts <email>
  */
 
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
+import { createPrismaClient } from "../src/server/prismaClient";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function createAdmin(email: string) {
   try {

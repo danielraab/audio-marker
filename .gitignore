@@ -17,6 +17,9 @@
 # data directory (uploads and database)
 /data/
 
+# generated Prisma client
+/src/generated/
+
 # next.js
 /.next/
 /out/

@@ -15,6 +15,9 @@ updates:
       prefix: "chore(deps)"
       prefix-development: "chore(dev-deps)"
     groups:
+      # CLI, client and adapter must stay on the same version, majors included.
+      prisma:
+        patterns: ["prisma", "@prisma/*"]
       production-minor-patch:
         dependency-type: "production"
         update-types: ["minor", "patch"]

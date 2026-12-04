@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Pages fail without `DEFAULT_LOCALE`**: when `DEFAULT_LOCALE` was not set (e.g. with the shipped `docker-compose.yml`) and a visitor had no language cookie, every page failed with a server error. The default locale now comes from the validated env and falls back to English. An unsupported `DEFAULT_LOCALE` (e.g. `fr`) now stops the app at startup with a clear env error
+- **Date ordering after upgrades**: SQL migrations had stored some dates as text (users and accounts moved by the Better Auth migration, the default legal pages), while the app stores numbers. SQLite sorts all numbers before all text, so e.g. users migrated from an older release were listed after newer users. A new migration converts every text date to the same instant in milliseconds; values that are not dates stay untouched
 - **Seeking in the audio player**: placing the cursor and playing sections work again, also on Android. Since v0.10.1 (Next.js 16.5.0) the audio file response lost its length, so browsers could not seek. The file endpoint now serves byte ranges (206/416) and streams the file. The service worker answers range requests from its cache, keeps one source (cache or network) per page so seeking does not fail with "data source error" after the first view, and replaces the broken cache entries (`audio-marker-audio-v3`). Users see the update prompt once. Decision record `docs/decisions/0003-audio-byte-ranges-and-sw-cache.md`
 - **Upload hint for wrong files**: selecting a non-MP3 file now shows "Please select an MP3 file." (or the extension hint) instead of silently ignoring the file
 
@@ -28,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Dependencies**: Merged Dependabot updates for GitHub Actions and production minor/patch packages; bumped `framer-motion` to 14, `lucide-react` to 1.80, `jsdom` to 31, `happy-dom` to 21, `@simplewebauthn/types` to 12 and the development minor/patch group (Biome 2.6, Tailwind CSS 4.3, Vitest 5.1)
 - **tRPC 11.36**: `@trpc/client`, `@trpc/server` and `@trpc/react-query` aligned on the same version to fix unmet peer dependencies
+- **Prisma 7**: `prisma` and `@prisma/client` upgraded from 6.19 to 7.10 with the `better-sqlite3` driver adapter. The client is generated into `src/generated/prisma`, the connection URL moved to `prisma.config.ts`, and all clients (app, scripts, e2e) come from one factory. Existing databases keep working without migration: dates are still stored as epoch milliseconds. Dependabot now bumps all Prisma packages together. Supersedes Dependabot PR #29. Decision record `docs/decisions/0004-migrate-to-prisma-7.md`. **Local setups only**: a relative SQLite path in `DATABASE_URL` is now resolved from the working directory instead of `prisma/`
 - **Biome**: configuration migrated to the 2.6 schema (`preset` instead of `recommended`); the new Markdown and YAML formatters stay disabled
 - **Decision records**: architectural decisions are documented in `docs/decisions/`; the first record covers the move from Auth.js to Better Auth
 
