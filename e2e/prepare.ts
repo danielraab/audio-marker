@@ -7,7 +7,8 @@
 import { execFileSync } from "node:child_process";
 import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "../src/generated/prisma/client";
+import { createPrismaClient } from "../src/server/prismaClient";
 import {
   E2E_AUTH_SECRET,
   E2E_BASE_URL,
@@ -36,14 +37,10 @@ async function writeAudioFiles() {
 }
 
 function createSchema() {
-  execFileSync(
-    "pnpm",
-    ["exec", "prisma", "db", "push", "--skip-generate", "--accept-data-loss"],
-    {
-      env: { ...process.env, DATABASE_URL: E2E_DATABASE_URL },
-      stdio: "inherit",
-    },
-  );
+  execFileSync("pnpm", ["exec", "prisma", "migrate", "deploy"], {
+    env: { ...process.env, DATABASE_URL: E2E_DATABASE_URL },
+    stdio: "inherit",
+  });
 }
 
 async function seed(prisma: PrismaClient) {
@@ -52,6 +49,8 @@ async function seed(prisma: PrismaClient) {
     signOut: "",
     admin: "",
   };
+  // The migrations insert default legal pages; the fixture starts without any.
+  await prisma.legalInformation.deleteMany();
   for (const [key, { email, name, isAdmin }] of Object.entries(users)) {
     const user = await prisma.user.create({ data: { email, name, isAdmin } });
     userIds[key as keyof typeof users] = user.id;
@@ -120,7 +119,7 @@ async function writeStorageStates(
 await rm(E2E_DATABASE_FILE, { force: true });
 await writeAudioFiles();
 createSchema();
-const prisma = new PrismaClient({ datasourceUrl: E2E_DATABASE_URL });
+const prisma = createPrismaClient({ url: E2E_DATABASE_URL });
 try {
   const userIds = await seed(prisma);
   await writeStorageStates(prisma, userIds);

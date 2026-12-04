@@ -4,6 +4,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Generated Prisma client (generated in the image)
+src/generated/
+
 # Next.js
 .next/
 out/

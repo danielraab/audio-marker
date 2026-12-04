@@ -6,7 +6,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { Prisma, type PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "../../src/generated/prisma/client";
 
 const SESSION_DAYS = 7;
 
@@ -18,10 +18,7 @@ type UntypedSessionDelegate = {
 };
 
 function usesBetterAuth() {
-  const session = Prisma.dmmf.datamodel.models.find(
-    (model) => model.name === "Session",
-  );
-  return !!session?.fields.some((field) => field.name === "token");
+  return "token" in Prisma.SessionScalarFieldEnum;
 }
 
 /** Better Auth signs the cookie value: `token.base64(HMAC-SHA256(token))`. */

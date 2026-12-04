@@ -6,7 +6,8 @@ WORKDIR /app
 
 # Install Prisma Client - remove if not using Prisma
 
-COPY prisma ./
+COPY prisma ./prisma
+COPY prisma.config.ts ./
 
 # Install dependencies based on the preferred package manager
 
@@ -43,6 +44,7 @@ ARG SENTRY_AUTH_TOKEN
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+COPY --from=deps /app/src/generated ./src/generated
 
 # ENV NEXT_TELEMETRY_DISABLED 1
 
@@ -80,11 +82,14 @@ VOLUME ["/app/data"]
 
 # Copy Prisma files and full node_modules for CLI access
 COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/prisma.config.ts ./
 COPY --from=builder /app/node_modules ./node_modules
 
 # Copy scripts directory for admin CLI commands
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/src/lib ./src/lib
+COPY --from=builder /app/src/server/prismaClient.ts ./src/server/prismaClient.ts
+COPY --from=builder /app/src/generated ./src/generated
 
 # Copy the entrypoint script
 COPY docker/docker-entrypoint.sh /usr/local/bin/
