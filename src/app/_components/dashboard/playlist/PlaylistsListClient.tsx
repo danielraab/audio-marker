@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Input, Pagination } from "@heroui/react";
-import { Search } from "lucide-react";
+import { SearchField } from "@heroui/react";
+import { PagePagination } from "~/app/_components/ui/PagePagination";
 import { PlaylistListItem } from "./PlaylistListItem";
 import { useTranslations } from "next-intl";
 
@@ -56,21 +56,22 @@ export function PlaylistsListClient({ playlists }: PlaylistsListClientProps) {
 
   return (
     <div className="space-y-4">
-      <Input
-        placeholder={t("searchPlaceholder")}
+      <SearchField
+        aria-label={t("searchPlaceholder")}
         value={searchQuery}
-        onValueChange={handleSearchChange}
-        startContent={<Search className="text-default-400" size={18} />}
-        isClearable
-        onClear={() => handleSearchChange("")}
-        classNames={{
-          inputWrapper: "bg-default-100",
-        }}
-      />
+        onChange={handleSearchChange}
+        fullWidth
+      >
+        <SearchField.Group>
+          <SearchField.SearchIcon />
+          <SearchField.Input placeholder={t("searchPlaceholder")} />
+          <SearchField.ClearButton />
+        </SearchField.Group>
+      </SearchField>
 
       {filteredPlaylists.length === 0 ? (
         <div className="flex items-center justify-center py-8">
-          <p className="text-default-500">
+          <p className="text-muted">
             {searchQuery ? t("noResults") : t("empty")}
           </p>
         </div>
@@ -84,12 +85,10 @@ export function PlaylistsListClient({ playlists }: PlaylistsListClientProps) {
 
           {totalPages > 1 && (
             <div className="flex justify-center pt-4">
-              <Pagination
+              <PagePagination
                 total={totalPages}
                 page={currentPage}
                 onChange={setCurrentPage}
-                showControls
-                color="primary"
               />
             </div>
           )}

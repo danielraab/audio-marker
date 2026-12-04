@@ -2,15 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useRef } from "react";
-import {
-  Button,
-  Input,
-  Card,
-  CardBody,
-  CardHeader,
-  Switch,
-  Textarea,
-} from "@heroui/react";
+import { Button, Card } from "@heroui/react";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
+import { SwitchField } from "~/app/_components/ui/SwitchField";
+import { TextInputField } from "~/app/_components/ui/TextInputField";
 import { api } from "~/trpc/react";
 import { Save } from "lucide-react";
 import { UnsavedChangesModal } from "../../global/UnsavedChangesModal";
@@ -86,56 +81,52 @@ export function EditAudioForm({ audioId }: EditAudioFormProps) {
 
   return (
     <Card className="mx-auto">
-      <CardHeader className="flex gap-3">
-        <div className="flex flex-col">
-          <p className="text-md font-semibold">
-            {t("title", { name: audio.name })}
-          </p>
-          <p className="text-small text-default-500">{t("subtitle")}</p>
-        </div>
-      </CardHeader>
-      <CardBody>
+      <Card.Header>
+        <Card.Title className="text-md font-semibold">
+          {t("title", { name: audio.name })}
+        </Card.Title>
+        <Card.Description className="text-sm text-muted">
+          {t("subtitle")}
+        </Card.Description>
+      </Card.Header>
+      <Card.Content>
         <form
           ref={formRef}
           onSubmit={handleSubmit}
           className="flex flex-col gap-4"
         >
-          <Input
+          <TextInputField
             name="name"
             type="text"
             label={t("fields.name.label")}
             placeholder={t("fields.name.placeholder")}
             defaultValue={audio.name}
             isRequired
-            variant="bordered"
-            labelPlacement="outside"
             onChange={handleFormChange}
             maxLength={100}
           />
 
-          <Textarea
+          <TextInputField
             name="description"
             label={t("fields.description.label")}
             placeholder={t("fields.description.placeholder")}
             defaultValue={audio.description ?? ""}
-            variant="bordered"
-            labelPlacement="outside"
             onChange={handleFormChange}
             maxLength={500}
-            minRows={3}
+            multiline
+            rows={3}
           />
 
-          <Switch
+          <SwitchField
             name="isPublic"
             defaultSelected={audio.isPublic}
             size="sm"
-            color="primary"
             onChange={handleFormChange}
           >
             {t("fields.isPublic.label")}
-          </Switch>
+          </SwitchField>
 
-          <div className="text-xs text-default-500">
+          <div className="text-xs text-muted">
             <p>
               <strong>{t("meta.originalFile")}</strong> {audio.originalFileName}
             </p>
@@ -153,25 +144,24 @@ export function EditAudioForm({ audioId }: EditAudioFormProps) {
 
           <div className="flex gap-2 justify-between">
             <Button
-              color="default"
-              variant="light"
+              variant="ghost"
               onPress={() => {
                 handleNavigationAttempt("/");
               }}
             >
               {t("actions.cancel")}
             </Button>
-            <Button
+            <PendingButton
               type="submit"
-              color="primary"
-              startContent={<Save size={16} />}
-              isLoading={updateAudio.isPending}
+              variant="primary"
+              isPending={updateAudio.isPending}
             >
+              {!updateAudio.isPending && <Save size={16} />}
               {t("actions.save")}
-            </Button>
+            </PendingButton>
           </div>
         </form>
-      </CardBody>
+      </Card.Content>
       <UnsavedChangesModal
         isOpen={showModal}
         onClose={() => setShowModal(false)}

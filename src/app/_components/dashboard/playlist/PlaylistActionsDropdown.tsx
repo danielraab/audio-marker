@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  Button,
-  Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
-  DropdownItem,
-} from "@heroui/react";
+import { Button, Dropdown, type Key, Label } from "@heroui/react";
 import {
   MoreVertical,
   Edit,
@@ -46,65 +40,65 @@ export function PlaylistActionsDropdown({
     }
   }, [playlistId]);
 
+  const handleAction = (key: Key) => {
+    if (key === "copy") void handleCopyLink();
+    else if (key === "edit") onEditClick();
+    else if (key === "delete") onDeleteClick();
+  };
+
   return (
     <Dropdown>
-      <DropdownTrigger>
-        <Button
-          isIconOnly
-          size="sm"
-          variant="light"
-          aria-label={t("aria.actions")}
+      <Button
+        isIconOnly
+        size="sm"
+        variant="ghost"
+        aria-label={t("aria.actions")}
+      >
+        <MoreVertical size={16} />
+      </Button>
+      <Dropdown.Popover>
+        <Dropdown.Menu
+          aria-label={t("aria.menu")}
+          onAction={handleAction}
+          disabledKeys={isDeleteDisabled ? ["delete"] : []}
         >
-          <MoreVertical size={16} />
-        </Button>
-      </DropdownTrigger>
-      <DropdownMenu aria-label={t("aria.menu")}>
-        <DropdownItem
-          key="listen"
-          startContent={<Play size={16} />}
-          href={`/playlists/${playlistId}/listen`}
-          className="text-success"
-          color="success"
-        >
-          {t("listen")}
-        </DropdownItem>
-        <DropdownItem
-          key="copy"
-          startContent={copySuccess ? <Check size={16} /> : <Link2 size={16} />}
-          onPress={handleCopyLink}
-          className={copySuccess ? "text-success" : ""}
-        >
-          {copySuccess ? t("copied") : t("copyListenLink")}
-        </DropdownItem>
-        <DropdownItem
-          key="edit"
-          startContent={<Edit size={16} />}
-          onPress={onEditClick}
-          className="text-primary"
-          color="primary"
-        >
-          {t("edit")}
-        </DropdownItem>
-        <DropdownItem
-          key="statistics"
-          startContent={<BarChart3 size={16} />}
-          href={`/playlists/${playlistId}/statistics`}
-          className="text-warning"
-          color="warning"
-        >
-          {t("statistics")}
-        </DropdownItem>
-        <DropdownItem
-          key="delete"
-          className="text-danger"
-          color="danger"
-          startContent={<Trash2 size={16} />}
-          onPress={onDeleteClick}
-          isDisabled={isDeleteDisabled}
-        >
-          {t("delete")}
-        </DropdownItem>
-      </DropdownMenu>
+          <Dropdown.Item
+            id="listen"
+            textValue={t("listen")}
+            href={`/playlists/${playlistId}/listen`}
+          >
+            <Play size={16} className="shrink-0 text-success" />
+            <Label>{t("listen")}</Label>
+          </Dropdown.Item>
+          <Dropdown.Item
+            id="copy"
+            textValue={copySuccess ? t("copied") : t("copyListenLink")}
+          >
+            {copySuccess ? (
+              <Check size={16} className="shrink-0 text-success" />
+            ) : (
+              <Link2 size={16} className="shrink-0 text-muted" />
+            )}
+            <Label>{copySuccess ? t("copied") : t("copyListenLink")}</Label>
+          </Dropdown.Item>
+          <Dropdown.Item id="edit" textValue={t("edit")}>
+            <Edit size={16} className="shrink-0 text-accent" />
+            <Label>{t("edit")}</Label>
+          </Dropdown.Item>
+          <Dropdown.Item
+            id="statistics"
+            textValue={t("statistics")}
+            href={`/playlists/${playlistId}/statistics`}
+          >
+            <BarChart3 size={16} className="shrink-0 text-warning" />
+            <Label>{t("statistics")}</Label>
+          </Dropdown.Item>
+          <Dropdown.Item id="delete" textValue={t("delete")} variant="danger">
+            <Trash2 size={16} className="shrink-0 text-danger" />
+            <Label>{t("delete")}</Label>
+          </Dropdown.Item>
+        </Dropdown.Menu>
+      </Dropdown.Popover>
     </Dropdown>
   );
 }

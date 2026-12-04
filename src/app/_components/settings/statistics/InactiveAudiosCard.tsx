@@ -2,11 +2,9 @@
 
 import { useState } from "react";
 import { api } from "~/trpc/react";
-import { Button } from "@heroui/button";
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Spinner } from "@heroui/spinner";
-import { Chip } from "@heroui/chip";
-import { Select, SelectItem } from "@heroui/select";
+import { Card, Spinner, Chip } from "@heroui/react";
+import { SelectField } from "~/app/_components/ui/SelectField";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
 import { AlertTriangle, Music, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -51,28 +49,24 @@ export default function InactiveAudiosCard({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <Card.Header className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
           <AlertTriangle size={20} className="text-warning" />
           <h3 className="text-lg font-semibold">{t("inactiveAudios.title")}</h3>
         </div>
-        <Select
-          size="sm"
-          className="w-40"
-          selectedKeys={[String(daysInactive)]}
-          onSelectionChange={(keys) => {
-            const value = Array.from(keys)[0];
-            if (value) setDaysInactive(Number(value));
-          }}
+        <SelectField
           aria-label={t("inactiveAudios.timeRange")}
-        >
-          {TIME_RANGE_OPTIONS.map((option) => (
-            <SelectItem key={option.value}>{option.label}</SelectItem>
-          ))}
-        </Select>
-      </CardHeader>
-      <CardBody>
-        <p className="mb-4 text-sm text-default-500">
+          options={TIME_RANGE_OPTIONS.map((option) => ({
+            id: option.value,
+            label: option.label,
+          }))}
+          value={String(daysInactive)}
+          onChange={(value) => setDaysInactive(Number(value))}
+          className="w-40"
+        />
+      </Card.Header>
+      <Card.Content>
+        <p className="mb-4 text-sm text-muted">
           {t("inactiveAudios.description", { days: daysInactive })}
         </p>
 
@@ -94,7 +88,7 @@ export default function InactiveAudiosCard({
                   <Music className="shrink-0 text-warning" size={20} />
                   <div className="min-w-0">
                     <p className="truncate font-medium">{audio.name}</p>
-                    <p className="text-xs text-default-400">
+                    <p className="text-xs text-muted">
                       {t("inactiveAudios.createdBy")}{" "}
                       {audio.createdBy.name ??
                         audio.createdBy.email ??
@@ -113,31 +107,30 @@ export default function InactiveAudiosCard({
                 <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">
                   <Chip
                     size="sm"
-                    variant="flat"
+                    variant="soft"
                     color={audio.isPublic ? "success" : "default"}
                   >
                     {audio.isPublic
                       ? t("inactiveAudios.public")
                       : t("inactiveAudios.private")}
                   </Chip>
-                  <Chip size="sm" variant="flat" color="primary">
+                  <Chip size="sm" variant="soft" color="accent">
                     {t("inactiveAudios.listens", {
                       count: audio.totalListens,
                     })}
                   </Chip>
-                  <Button
-                    color="danger"
+                  <PendingButton
                     size="sm"
-                    variant="flat"
-                    startContent={<Trash2 size={14} />}
+                    variant="danger-soft"
                     onPress={() => handleSoftDelete(audio.id, audio.name)}
-                    isLoading={
+                    isPending={
                       softDeleteMutation.isPending &&
                       softDeleteMutation.variables?.id === audio.id
                     }
                   >
+                    <Trash2 size={14} />
                     {t("inactiveAudios.delete")}
-                  </Button>
+                  </PendingButton>
                 </div>
               </div>
             ))}
@@ -150,7 +143,7 @@ export default function InactiveAudiosCard({
             </p>
           </div>
         )}
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

@@ -55,7 +55,7 @@ function MultiTooltip({ active, payload, label }: MultiTooltipProps) {
   if (active && payload?.length && label) {
     const date = new Date(label);
     return (
-      <div className="bg-content1 border border-divider rounded-lg p-3 shadow-lg max-w-xs">
+      <div className="bg-surface border border-separator rounded-lg p-3 shadow-lg max-w-xs">
         <p className="text-sm font-medium mb-1">
           {date.toLocaleDateString(undefined, {
             weekday: "short",
@@ -78,7 +78,7 @@ function MultiTooltip({ active, payload, label }: MultiTooltipProps) {
               </p>
             ))}
           {payload.every((entry) => entry.value === 0) && (
-            <p className="text-xs text-default-400">{t("chart.noData")}</p>
+            <p className="text-xs text-muted">{t("chart.noData")}</p>
           )}
         </div>
       </div>
@@ -150,19 +150,19 @@ export function AudioListenMultiChart({
           <CartesianGrid
             strokeDasharray="3 3"
             vertical={false}
-            stroke="hsl(var(--heroui-divider))"
+            stroke="var(--separator)"
           />
           <XAxis
             dataKey="date"
             tickFormatter={formatXAxis}
             interval={getTickInterval()}
-            tick={{ fontSize: 12, fill: "hsl(var(--heroui-default-500))" }}
-            axisLine={{ stroke: "hsl(var(--heroui-divider))" }}
+            tick={{ fontSize: 12, fill: "var(--muted)" }}
+            axisLine={{ stroke: "var(--separator)" }}
             tickLine={false}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 12, fill: "hsl(var(--heroui-default-500))" }}
+            tick={{ fontSize: 12, fill: "var(--muted)" }}
             axisLine={false}
             tickLine={false}
             width={40}

@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Button,
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/react";
+import { Button, Modal } from "@heroui/react";
 import { useTranslations } from "next-intl";
 
 interface UnsavedChangesModalProps {
@@ -25,19 +18,28 @@ export function UnsavedChangesModal({
 }: UnsavedChangesModalProps) {
   const t = useTranslations("UnsavedChangesModal");
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <ModalContent>
-        <ModalHeader>{t("title")}</ModalHeader>
-        <ModalBody>{t("body")}</ModalBody>
-        <ModalFooter>
-          <Button color="danger" variant="light" onPress={onDiscard}>
-            {t("discard")}
-          </Button>
-          <Button color="primary" onPress={onSave}>
-            {t("save")}
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+    <Modal.Backdrop
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <Modal.Container>
+        <Modal.Dialog>
+          <Modal.Header>
+            <Modal.Heading>{t("title")}</Modal.Heading>
+          </Modal.Header>
+          <Modal.Body>{t("body")}</Modal.Body>
+          <Modal.Footer>
+            <Button variant="danger-soft" onPress={onDiscard}>
+              {t("discard")}
+            </Button>
+            <Button variant="primary" onPress={onSave}>
+              {t("save")}
+            </Button>
+          </Modal.Footer>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 }

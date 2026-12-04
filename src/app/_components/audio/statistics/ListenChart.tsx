@@ -35,7 +35,7 @@ function CustomTooltip({
     const date = new Date(label);
     const count = payload[0]?.value ?? 0;
     return (
-      <div className="bg-content1 border border-divider rounded-lg p-3 shadow-lg">
+      <div className="bg-surface border border-separator rounded-lg p-3 shadow-lg">
         <p className="text-sm font-medium">
           {date.toLocaleDateString(undefined, {
             weekday: "short",
@@ -43,7 +43,7 @@ function CustomTooltip({
             day: "numeric",
           })}
         </p>
-        <p className="text-sm text-primary">
+        <p className="text-sm text-accent">
           {t("chart.tooltipListens", { count })}
         </p>
       </div>
@@ -88,34 +88,26 @@ export function ListenChart({
         >
           <defs>
             <linearGradient id="colorListens" x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="5%"
-                stopColor="hsl(var(--heroui-primary))"
-                stopOpacity={0.3}
-              />
-              <stop
-                offset="95%"
-                stopColor="hsl(var(--heroui-primary))"
-                stopOpacity={0}
-              />
+              <stop offset="5%" stopColor="var(--accent)" stopOpacity={0.3} />
+              <stop offset="95%" stopColor="var(--accent)" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid
             strokeDasharray="3 3"
             vertical={false}
-            stroke="hsl(var(--heroui-divider))"
+            stroke="var(--separator)"
           />
           <XAxis
             dataKey="date"
             tickFormatter={formatXAxis}
             interval={getTickInterval()}
-            tick={{ fontSize: 12, fill: "hsl(var(--heroui-default-500))" }}
-            axisLine={{ stroke: "hsl(var(--heroui-divider))" }}
+            tick={{ fontSize: 12, fill: "var(--muted)" }}
+            axisLine={{ stroke: "var(--separator)" }}
             tickLine={false}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fontSize: 12, fill: "hsl(var(--heroui-default-500))" }}
+            tick={{ fontSize: 12, fill: "var(--muted)" }}
             axisLine={false}
             tickLine={false}
             width={40}
@@ -128,7 +120,7 @@ export function ListenChart({
           <Area
             type="monotone"
             dataKey="listens"
-            stroke="hsl(var(--heroui-primary))"
+            stroke="var(--accent)"
             strokeWidth={2}
             fillOpacity={1}
             fill="url(#colorListens)"

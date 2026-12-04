@@ -11,9 +11,9 @@ export async function VisibilityBanner({
 }: VisibilityBannerProps) {
   if (isPublic && !isCreator) return null;
 
-  const backgroundColor = isPublic ? "bg-primary-100" : "bg-warning-100";
-  const textColor = isPublic ? "text-primary-800" : "text-warning-800";
-  const borderColor = isPublic ? "border-primary-200" : "border-warning-200";
+  const backgroundColor = isPublic ? "bg-accent-soft" : "bg-warning-soft";
+  const textColor = isPublic ? "text-accent" : "text-warning";
+  const borderColor = isPublic ? "border-accent/30" : "border-warning/30";
   const t = await getTranslations("VisibilityBanner");
 
   return (

@@ -1,4 +1,4 @@
-import { Button } from "@heroui/button";
+import { Button, Tooltip } from "@heroui/react";
 import { Trash2, Brackets, Pencil, Check } from "lucide-react";
 import { formatTime } from "~/lib/time";
 import { isSection } from "~/lib/marker";
@@ -26,13 +26,15 @@ export default function MarkerList({
     <>
       {markers.map((marker) => {
         const markerIsSection = isSection(marker);
+        const editLabel =
+          editingMarkerId === marker.id ? t("saveChanges") : t("editMarker");
         return (
           <div
             key={marker.id}
-            className="flex items-center justify-between p-2 py-1 bg-default-100 rounded-lg"
+            className="flex items-center justify-between p-2 py-1 bg-surface-secondary rounded-lg"
           >
             <div
-              className="flex items-center gap-2 flex-1 cursor-pointer hover:bg-default-200 -m-2 p-2 py-1 rounded-lg transition-colors"
+              className="flex items-center gap-2 flex-1 cursor-pointer hover:bg-default -m-2 p-2 py-1 rounded-lg transition-colors"
               onClick={() => onMarkerClick?.(marker)}
               role="button"
               tabIndex={0}
@@ -59,7 +61,7 @@ export default function MarkerList({
               )}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">{marker.label}</p>
-                <p className="text-xs text-default-500">
+                <p className="text-xs text-muted">
                   {markerIsSection
                     ? `${formatTime(marker.timestamp)} - ${formatTime(marker.endTimestamp)}`
                     : formatTime(marker.timestamp)}
@@ -68,36 +70,36 @@ export default function MarkerList({
             </div>
             <div className="flex items-center gap-1">
               {onToggleEdit && (
-                <Button
-                  size="sm"
-                  color={editingMarkerId === marker.id ? "success" : "primary"}
-                  variant="light"
-                  isIconOnly
-                  onPress={() => onToggleEdit(marker.id)}
-                  startContent={
-                    editingMarkerId === marker.id ? (
-                      <Check size={14} />
+                <Tooltip>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    isIconOnly
+                    onPress={() => onToggleEdit(marker.id)}
+                    aria-label={editLabel}
+                  >
+                    {editingMarkerId === marker.id ? (
+                      <Check size={14} className="text-success" />
                     ) : (
-                      <Pencil size={14} />
-                    )
-                  }
-                  title={
-                    editingMarkerId === marker.id
-                      ? t("saveChanges")
-                      : t("editMarker")
-                  }
-                />
+                      <Pencil size={14} className="text-accent" />
+                    )}
+                  </Button>
+                  <Tooltip.Content>{editLabel}</Tooltip.Content>
+                </Tooltip>
               )}
               {onRemoveMarker && (
-                <Button
-                  size="sm"
-                  color="danger"
-                  variant="light"
-                  isIconOnly
-                  onPress={() => onRemoveMarker(marker.id)}
-                  startContent={<Trash2 size={14} />}
-                  title={t("deleteMarker")}
-                />
+                <Tooltip>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    isIconOnly
+                    onPress={() => onRemoveMarker(marker.id)}
+                    aria-label={t("deleteMarker")}
+                  >
+                    <Trash2 size={14} className="text-danger" />
+                  </Button>
+                  <Tooltip.Content>{t("deleteMarker")}</Tooltip.Content>
+                </Tooltip>
               )}
             </div>
           </div>

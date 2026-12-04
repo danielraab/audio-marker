@@ -1,6 +1,7 @@
 "use client";
 
-import { Card, CardBody, CardHeader, Select, SelectItem } from "@heroui/react";
+import { Card } from "@heroui/react";
+import { SelectField } from "~/app/_components/ui/SelectField";
 import { api } from "~/trpc/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -74,7 +75,7 @@ export function PlaylistStatisticsView({
           <h1 className="text-2xl font-bold">
             {t("title", { name: statistics.playlistName })}
           </h1>
-          <p className="text-default-500 text-sm">{t("subtitle")}</p>
+          <p className="text-muted text-sm">{t("subtitle")}</p>
         </div>
         <div className="flex gap-2">
           <Link
@@ -86,7 +87,7 @@ export function PlaylistStatisticsView({
           </Link>
           <Link
             href={`/playlists/${playlistId}/edit`}
-            className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-accent bg-accent/10 hover:bg-accent/20 rounded-lg transition-colors"
           >
             <Edit size={16} />
             {t("actions.edit")}
@@ -96,138 +97,131 @@ export function PlaylistStatisticsView({
 
       {/* Period Selector */}
       <div className="flex justify-end">
-        <Select
+        <SelectField
           label={t("periodSelector.label")}
-          selectedKeys={[days.toString()]}
-          onChange={(e) => setDays(Number(e.target.value))}
+          options={periodOptions.map((option) => ({
+            id: option.value.toString(),
+            label: t(`periodSelector.${option.labelKey}`),
+          }))}
+          value={days.toString()}
+          onChange={(value) => setDays(Number(value))}
           className="max-w-xs"
-          size="sm"
-        >
-          {periodOptions.map((option) => (
-            <SelectItem key={option.value.toString()}>
-              {t(`periodSelector.${option.labelKey}`)}
-            </SelectItem>
-          ))}
-        </Select>
+        />
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
-          <CardBody className="flex flex-row items-center gap-4">
-            <div className="p-3 rounded-lg bg-primary/10">
-              <BarChart3 className="text-primary" size={24} />
+          <Card.Content className="flex flex-row items-center gap-4">
+            <div className="p-3 rounded-lg bg-accent/10">
+              <BarChart3 className="text-accent" size={24} />
             </div>
             <div>
-              <p className="text-sm text-default-500">
-                {t("stats.totalListens")}
-              </p>
+              <p className="text-sm text-muted">{t("stats.totalListens")}</p>
               <p className="text-2xl font-bold">{statistics.totalListens}</p>
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
 
         <Card>
-          <CardBody className="flex flex-row items-center gap-4">
+          <Card.Content className="flex flex-row items-center gap-4">
             <div className="p-3 rounded-lg bg-success/10">
               <TrendingUp className="text-success" size={24} />
             </div>
             <div>
-              <p className="text-sm text-default-500">
+              <p className="text-sm text-muted">
                 {t("stats.periodListens", { days })}
               </p>
               <p className="text-2xl font-bold">{statistics.periodListens}</p>
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
 
         <Card>
-          <CardBody className="flex flex-row items-center gap-4">
+          <Card.Content className="flex flex-row items-center gap-4">
             <div className="p-3 rounded-lg bg-warning/10">
               <Calendar className="text-warning" size={24} />
             </div>
             <div>
-              <p className="text-sm text-default-500">{t("stats.avgPerDay")}</p>
+              <p className="text-sm text-muted">{t("stats.avgPerDay")}</p>
               <p className="text-2xl font-bold">{avgListensPerDay}</p>
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
       </div>
 
       {/* Audio Stats Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card>
-          <CardBody className="flex flex-row items-center gap-4">
-            <div className="p-3 rounded-lg bg-secondary/10">
-              <Music className="text-secondary" size={24} />
+          <Card.Content className="flex flex-row items-center gap-4">
+            <div className="p-3 rounded-lg bg-accent/10">
+              <Music className="text-accent" size={24} />
             </div>
             <div>
-              <p className="text-sm text-default-500">
+              <p className="text-sm text-muted">
                 {t("audioStats.totalAudios")}
               </p>
               <p className="text-2xl font-bold">
                 {statistics.audioStats.length}
               </p>
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
 
         <Card>
-          <CardBody className="flex flex-row items-center gap-4">
-            <div className="p-3 rounded-lg bg-primary/10">
-              <Headphones className="text-primary" size={24} />
+          <Card.Content className="flex flex-row items-center gap-4">
+            <div className="p-3 rounded-lg bg-accent/10">
+              <Headphones className="text-accent" size={24} />
             </div>
             <div>
-              <p className="text-sm text-default-500">
+              <p className="text-sm text-muted">
                 {t("audioStats.totalAudioListens")}
               </p>
               <p className="text-2xl font-bold">{totalAudioListens}</p>
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
 
         <Card>
-          <CardBody className="flex flex-row items-center gap-4">
+          <Card.Content className="flex flex-row items-center gap-4">
             <div className="p-3 rounded-lg bg-success/10">
               <TrendingUp className="text-success" size={24} />
             </div>
             <div>
-              <p className="text-sm text-default-500">
+              <p className="text-sm text-muted">
                 {t("audioStats.periodAudioListens", { days })}
               </p>
               <p className="text-2xl font-bold">{totalAudioPeriodListens}</p>
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
       </div>
 
       {/* Most Listened Audio */}
       {mostListenedAudio && mostListenedAudio.totalListens > 0 && (
         <Card>
-          <CardBody>
-            <p className="text-sm text-default-500">
+          <Card.Content>
+            <p className="text-sm text-muted">
               {t("audioStats.mostListened", {
                 name: mostListenedAudio.audioName,
                 count: mostListenedAudio.totalListens,
               })}
             </p>
-          </CardBody>
+          </Card.Content>
         </Card>
       )}
 
       {/* Chart */}
       <Card>
-        <CardHeader className="flex flex-col items-start">
+        <Card.Header className="flex flex-col items-start">
           <h2 className="text-lg font-semibold">{t("chart.title")}</h2>
-          <p className="text-sm text-default-500">
-            {t("chart.subtitle", { days })}
-          </p>
-        </CardHeader>
-        <CardBody>
+          <p className="text-sm text-muted">{t("chart.subtitle", { days })}</p>
+        </Card.Header>
+        <Card.Content>
           {statistics.periodListens === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <BarChart3 className="text-default-300 mb-4" size={48} />
-              <p className="text-default-500">{t("chart.noData")}</p>
+              <BarChart3 className="text-muted mb-4" size={48} />
+              <p className="text-muted">{t("chart.noData")}</p>
             </div>
           ) : (
             <ListenChart
@@ -235,70 +229,70 @@ export function PlaylistStatisticsView({
               translationNamespace="PlaylistStatistics"
             />
           )}
-        </CardBody>
+        </Card.Content>
       </Card>
 
       {/* Peak day info */}
       {peakDay && (
         <Card>
-          <CardBody>
-            <p className="text-sm text-default-500">
+          <Card.Content>
+            <p className="text-sm text-muted">
               {t("peakDay", {
                 date: new Date(peakDay.date).toLocaleDateString(),
                 count: peakDay.listens,
               })}
             </p>
-          </CardBody>
+          </Card.Content>
         </Card>
       )}
 
       {/* Combined Audio Listens Chart */}
       {statistics.audioStats.length > 0 && (
         <Card>
-          <CardHeader className="flex flex-col items-start">
+          <Card.Header className="flex flex-col items-start">
             <h2 className="text-lg font-semibold">
               {t("audioStats.chartTitle")}
             </h2>
-            <p className="text-sm text-default-500">
+            <p className="text-sm text-muted">
               {t("audioStats.chartSubtitle", { days })}
             </p>
-          </CardHeader>
-          <CardBody>
+          </Card.Header>
+          <Card.Content>
             {totalAudioPeriodListens === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <Music className="text-default-300 mb-4" size={48} />
-                <p className="text-default-500">{t("chart.noData")}</p>
+                <Music className="text-muted mb-4" size={48} />
+                <p className="text-muted">{t("chart.noData")}</p>
               </div>
             ) : (
               <AudioListenMultiChart audioStats={statistics.audioStats} />
             )}
-          </CardBody>
+          </Card.Content>
         </Card>
       )}
 
       {/* Per-Audio Statistics Breakdown */}
       {statistics.audioStats.length > 0 && (
         <Card>
-          <CardHeader className="flex flex-col items-start">
+          <Card.Header className="flex flex-col items-start">
             <h2 className="text-lg font-semibold">
               {t("audioStats.breakdownTitle")}
             </h2>
-            <p className="text-sm text-default-500">
+            <p className="text-sm text-muted">
               {t("audioStats.breakdownSubtitle")}
             </p>
-          </CardHeader>
-          <CardBody className="flex flex-col gap-4">
+          </Card.Header>
+          <Card.Content className="flex flex-col gap-4">
             {statistics.audioStats.map((audio) => (
-              <Card key={audio.audioId} shadow="sm">
-                <CardBody className="flex flex-col gap-2">
+              <Card key={audio.audioId} variant="secondary">
+                <Card.Content className="flex flex-col gap-2">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <Link
                       href={`/audios/${audio.audioId}/statistics`}
-                      className="text-md font-semibold text-primary hover:underline"
+                      className="text-md font-semibold text-accent hover:underline"
                     >
                       {audio.audioName}
                     </Link>
-                    <div className="flex gap-4 text-sm text-default-500">
+                    <div className="flex gap-4 text-sm text-muted">
                       <span>
                         {t("audioStats.total")}:{" "}
                         <strong>{audio.totalListens}</strong>
@@ -314,22 +308,22 @@ export function PlaylistStatisticsView({
                     </div>
                   </div>
                   {audio.peakDay && (
-                    <p className="text-xs text-default-400">
+                    <p className="text-xs text-muted">
                       {t("audioStats.audioPeakDay", {
                         date: new Date(audio.peakDay.date).toLocaleDateString(),
                         count: audio.peakDay.listens,
                       })}
                     </p>
                   )}
-                </CardBody>
+                </Card.Content>
               </Card>
             ))}
-          </CardBody>
+          </Card.Content>
         </Card>
       )}
 
       {/* Playlist created date */}
-      <p className="text-xs text-default-400 text-center">
+      <p className="text-xs text-muted text-center">
         {t("createdAt", {
           date: new Date(statistics.playlistCreatedAt).toLocaleDateString(),
         })}

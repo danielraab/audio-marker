@@ -1,8 +1,7 @@
 "use client";
 
 import { api } from "~/trpc/react";
-import { Card, CardBody } from "@heroui/card";
-import { Spinner } from "@heroui/spinner";
+import { Card, Spinner } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import OverviewStatsCards from "./statistics/OverviewStatsCards";
 import TopAudiosCard from "./statistics/TopAudiosCard";
@@ -21,11 +20,12 @@ export default function StatisticsSection() {
   if (statsLoading) {
     return (
       <Card>
-        <CardBody>
-          <div className="flex min-h-[400px] items-center justify-center">
-            <Spinner size="lg" label={t("loading")} />
+        <Card.Content>
+          <div className="flex min-h-[400px] flex-col items-center justify-center gap-2">
+            <Spinner size="lg" />
+            <span className="text-sm text-muted">{t("loading")}</span>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
     );
   }
@@ -33,9 +33,9 @@ export default function StatisticsSection() {
   if (!stats) {
     return (
       <Card>
-        <CardBody>
+        <Card.Content>
           <p className="text-danger">{t("error")}</p>
-        </CardBody>
+        </Card.Content>
       </Card>
     );
   }

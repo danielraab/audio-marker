@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "@heroui/button";
+import { Button } from "@heroui/react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -29,14 +29,14 @@ export function CookieConsent() {
   if (!showBanner) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-4 bg-white dark:bg-gray-900 border-t-2 border-gray-200 dark:border-gray-700 shadow-lg">
+    <div className="fixed bottom-0 left-0 right-0 z-50 p-4 bg-surface border-t-2 border-separator shadow-lg">
       <div className="container mx-auto max-w-6xl">
         <div className="flex flex-col items-start sm:items-center justify-between gap-2">
           <div className="flex flex-row justify-between w-full flex-1">
             <h3 className="font-semibold text-lg mb-1">{t("title")}</h3>
             <Button
               size="sm"
-              variant="light"
+              variant="ghost"
               isIconOnly
               onPress={handleDecline}
               aria-label={t("closeAriaLabel")}
@@ -44,9 +44,7 @@ export function CookieConsent() {
               <X className="h-4 w-4" />
             </Button>
           </div>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            {t("description")}
-          </p>
+          <p className="text-sm text-muted">{t("description")}</p>
         </div>
       </div>
     </div>

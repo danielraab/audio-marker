@@ -503,18 +503,16 @@ export default function AudioPlayer({
           </Link>
         </div>
         {audioDescription && (
-          <p className="text-default-600 mt-1 mb-2 text-sm">
-            {audioDescription}
-          </p>
+          <p className="text-muted mt-1 mb-2 text-sm">{audioDescription}</p>
         )}
         <div className="flex flex-row items-center justify-between">
-          <p className="text-small text-default-500">{t("subtitle")}</p>
+          <p className="text-sm text-muted">{t("subtitle")}</p>
           <div className="flex items-center gap-2 text-sm">
-            <span className="text-default-500">{t("status.label")}</span>
+            <span className="text-muted">{t("status.label")}</span>
             <Chip
               size="sm"
               color={isPlaying ? "success" : "default"}
-              variant="flat"
+              variant="soft"
             >
               {!mounted
                 ? t("status.paused")
@@ -531,16 +529,16 @@ export default function AudioPlayer({
       {/* Waveform — CSS containment isolates it from layout thrashing */}
       <div
         ref={waveformRef}
-        className="border-default-200 w-full rounded-lg border p-2"
+        className="border-separator w-full rounded-lg border p-2"
         style={{ minHeight: "100px", contain: "layout style" }}
       />
 
       {/* Error */}
       {loadError && (
-        <div className="bg-danger-50 border-danger-200 my-4 rounded-lg border p-4">
-          <p className="text-danger-600 font-semibold">{t("error.title")}</p>
-          <p className="text-danger-500 mt-1 text-sm">{t("error.message")}</p>
-          <p className="text-danger-400 mt-2 text-xs">{loadError}</p>
+        <div className="bg-danger-soft border-danger/30 my-4 rounded-lg border p-4">
+          <p className="text-danger font-semibold">{t("error.title")}</p>
+          <p className="text-danger mt-1 text-sm">{t("error.message")}</p>
+          <p className="text-danger mt-2 text-xs">{loadError}</p>
         </div>
       )}
 
@@ -550,23 +548,24 @@ export default function AudioPlayer({
       {/* Zoom & Speed Controls */}
       <div className="my-4 flex flex-col gap-4 sm:flex-row">
         <div className="flex flex-1 items-center gap-3">
-          <ZoomIn size={16} className="text-default-500" />
-          <span className="text-default-500 min-w-12 text-sm">
-            {t("zoom.label")}
-          </span>
+          <ZoomIn size={16} className="text-muted" />
+          <span className="text-muted min-w-12 text-sm">{t("zoom.label")}</span>
           <Slider
-            size="sm"
             step={2}
             minValue={0}
             maxValue={100}
             value={zoomLevel}
             onChange={handleZoomChange}
             className="flex-1"
-            color="primary"
             isDisabled={isLoading}
             aria-label={t("zoom.ariaLabel")}
-          />
-          <span className="text-default-500 min-w-8 text-xs">{zoomLevel}</span>
+          >
+            <Slider.Track>
+              <Slider.Fill />
+              <Slider.Thumb />
+            </Slider.Track>
+          </Slider>
+          <span className="text-muted min-w-8 text-xs">{zoomLevel}</span>
         </div>
 
         <div className="flex flex-1 items-center gap-3">
@@ -575,31 +574,34 @@ export default function AudioPlayer({
             className="flex cursor-pointer items-center gap-1 select-none"
             title={t("speed.resetTitle")}
           >
-            <Gauge size={16} className="text-default-500" />
-            <span className="text-default-500 min-w-12 text-sm">
+            <Gauge size={16} className="text-muted" />
+            <span className="text-muted min-w-12 text-sm">
               {t("speed.label")}
             </span>
           </div>
           <Slider
-            size="sm"
             step={0.05}
             minValue={0.25}
             maxValue={2}
             value={playbackRate}
             onChange={handlePlaybackRateChange}
             className="flex-1"
-            color="primary"
             isDisabled={isLoading}
             aria-label={t("speed.ariaLabel")}
-          />
-          <span className="text-default-500 min-w-8 text-xs">
+          >
+            <Slider.Track>
+              <Slider.Fill />
+              <Slider.Thumb />
+            </Slider.Track>
+          </Slider>
+          <span className="text-muted min-w-8 text-xs">
             {playbackRate.toFixed(2)}x
           </span>
         </div>
       </div>
 
       {/* Time Display */}
-      <div className="text-default-500 flex justify-between text-sm">
+      <div className="text-muted flex justify-between text-sm">
         <span>{formatTime(currentTime)}</span>
         <span>{formatTime(duration)}</span>
       </div>
@@ -609,24 +611,24 @@ export default function AudioPlayer({
         <Button
           isIconOnly
           size="lg"
-          color="primary"
-          variant="flat"
+          variant="secondary"
           onPress={handlePlayPause}
           isDisabled={isLoading}
           aria-label={isPlaying ? t("controls.pause") : t("controls.play")}
-          startContent={isPlaying ? <Pause size={24} /> : <Play size={24} />}
-        />
+        >
+          {isPlaying ? <Pause size={24} /> : <Play size={24} />}
+        </Button>
 
         <Button
           isIconOnly
           size="lg"
-          color="danger"
-          variant="flat"
+          variant="danger-soft"
           onPress={handleStop}
           isDisabled={isLoading}
           aria-label={t("controls.stop")}
-          startContent={<Square size={24} />}
-        />
+        >
+          <Square size={24} />
+        </Button>
 
         <VolumeControl
           volume={volume}

@@ -1,6 +1,6 @@
 # 0002: Migrate the UI from HeroUI v2 to HeroUI v3
 
-- **Status**: Proposed
+- **Status**: Accepted, implemented
 - **Date**: 2026-12-03
 - **Change**: `openspec/changes/migrate-to-heroui-v3`
 
@@ -14,13 +14,24 @@ The UI is built on HeroUI v2. It is installed as `@heroui/react` 2.8 plus 17 sep
 
 ## Decision
 
-Migrate all HeroUI usage to v3 in one change, with one commit per feature area:
+Migrate all HeroUI usage to v3 in one change and one commit (the dependency change breaks every area at once, so per-area commits would not build):
 
 - Depend only on `@heroui/react` 3.x; remove the separate v2 packages and `framer-motion`.
 - Load styles with `@import "@heroui/styles"` in `globals.css`; delete `hero.ts`, the unused `tailwind.config.js` and `HeroUIProvider`.
 - Use v3 components directly. Add app components only for the two compositions that repeat: a text field (`TextField` + `Label` + `Input`/`TextArea` + `FieldError`) and a select field.
 - Replace the v2 `Navbar` with a semantic `<header>`/`<nav>` built with Tailwind.
 - Use the v3 default theme. If the result does not look right, theme variables are adjusted in a follow-up change.
+
+### Implementation notes
+
+The implementation deviated from the plan in these points:
+
+- Styles are loaded with `@import "@heroui/react/styles"`, the entry point the installed version ships.
+- `@heroui/react` 3.2.8 declares `@react-aria/ssr` and `@react-aria/utils` as peer dependencies; both are direct dependencies now.
+- Five app components instead of two: `TextInputField`, `SelectField`, `PendingButton` (spinner while pending), `SwitchField` and `PagePagination` (v3 pagination is a pure composition without page logic).
+- The unused `PageHeader` component was deleted instead of migrated.
+- The v2 Tailwind plugin utilities (`text-default-500`, `bg-content1`, `text-primary`, …) and the `hsl(var(--heroui-*))` colors in the charts were mapped to the v3 tokens (`text-muted`, `bg-surface`, `text-accent`, `var(--accent)`, …). The second line of the listen trends chart uses a fixed orange, because v3 has no second categorical color.
+- Icon-only buttons without a name got an `aria-label`; the rich text toolbar uses `ToggleButton` and shows the active format again.
 
 ## Alternatives considered
 
@@ -33,7 +44,7 @@ Migrate all HeroUI usage to v3 in one change, with one commit per feature area:
 
 - Positive: one maintained UI dependency instead of 18 packages plus `framer-motion`; accessible components on React Aria; no Tailwind plugin or provider to maintain; future HeroUI updates arrive as regular minor/patch PRs.
 - Negative: large one-time UI diff across 53 component files. The look changes with the v3 default theme.
-- Risk: behavior regressions that typecheck cannot catch (dialogs, menus, select keys). Mitigated by one commit per area, a browser check per area, and tests for the field components and the delete confirmation dialog.
+- Risk: behavior regressions that typecheck cannot catch (dialogs, menus, select keys). Mitigated by a browser check per area, the Playwright e2e suite, and tests for the field components and the delete confirmation dialog.
 - Dependabot PR #28 is closed as superseded once the migration is merged.
 
 ## References

@@ -55,7 +55,7 @@ export default async function EditAudioPage({ params }: EditAudioPageProps) {
         <Suspense
           fallback={
             <div className="flex items-center justify-center py-8">
-              <p className="text-default-500">{t("loadingDetails")}</p>
+              <p className="text-muted">{t("loadingDetails")}</p>
             </div>
           }
         >

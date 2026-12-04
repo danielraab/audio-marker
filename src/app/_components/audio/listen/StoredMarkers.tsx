@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, Chip } from "@heroui/react";
+import { Card, Chip } from "@heroui/react";
 import { Bookmark } from "lucide-react";
 import type { AudioMarker } from "~/types/Audio";
 import MarkerList from "../marker/MarkerList";
@@ -17,27 +17,25 @@ export default function StoredMarkers({
   if (!markers) return null;
   return (
     <Card className="w-full">
-      <CardHeader className="flex flex-col items-start">
+      <Card.Header className="flex flex-col items-start">
         <div className="flex flex-row items-center gap-2 pb-2">
-          <Bookmark size={20} className="text-primary" />
+          <Bookmark size={20} className="text-accent" />
           <h3 className="text-lg font-semibold">{t("title")}</h3>
-          <Chip size="sm" variant="flat" color="primary">
+          <Chip size="sm" variant="soft" color="accent">
             {markers.length}
           </Chip>
         </div>
-        <p className="text-small text-default-500">{t("subtitle")}</p>
-      </CardHeader>
-      <CardBody className="space-y-4">
+        <p className="text-sm text-muted">{t("subtitle")}</p>
+      </Card.Header>
+      <Card.Content className="space-y-4">
         {/* Markers List */}
         {markers.length > 0 && (
           <div className="space-y-2 max-h-96 overflow-y-auto">
-            <h4 className="text-sm font-medium text-default-600">
-              {t("listTitle")}
-            </h4>
+            <h4 className="text-sm font-medium text-muted">{t("listTitle")}</h4>
             <MarkerList markers={markers} onMarkerClick={onMarkerClick} />
           </div>
         )}
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

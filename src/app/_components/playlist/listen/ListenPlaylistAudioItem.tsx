@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Card, CardBody, Chip } from "@heroui/react";
+import Link from "next/link";
+import { buttonVariants, Card, Chip } from "@heroui/react";
 import { Play } from "lucide-react";
 import { formatTimeAgo } from "~/lib/time";
 import type { PlaylistAudio } from "~/types/Playlist";
@@ -21,31 +22,32 @@ export function ListenPlaylistAudioItem({
 
   return (
     <Card className="shadow-sm">
-      <CardBody className="gap-2">
+      <Card.Content className="gap-2">
         <div className="flex flex-row flex-wrap items-center gap-x-2">
           {/* Audio Info */}
           <h4 className="text-md font-semibold">{audio.name}</h4>
 
           <div className="grow flex justify-between items-center gap-2">
-            <Chip size="sm" variant="flat" color="primary">
+            <Chip size="sm" variant="soft" color="accent">
               {tGlobal("AudioListItem.markers", { count: audio.markerCount })}
             </Chip>
             {/* Actions */}
-            <Button
-              isIconOnly
-              size="sm"
-              variant="light"
-              color="primary"
-              as="a"
+            <Link
               href={`/audios/${audio.id}/listen?playlistId=${playlistId}`}
+              className={buttonVariants({
+                variant: "ghost",
+                size: "sm",
+                isIconOnly: true,
+              })}
+              aria-label={t("actions.play")}
               title={t("actions.play")}
             >
               <Play size={16} />
-            </Button>
+            </Link>
           </div>
         </div>
 
-        <div className="space-y-1 text-xs sm:text-sm text-default-500">
+        <div className="space-y-1 text-xs sm:text-sm text-muted">
           <p>
             <span className="font-medium">{t("labels.originalFile")}</span>{" "}
             {audio.originalFileName}
@@ -55,7 +57,7 @@ export function ListenPlaylistAudioItem({
             {formatTimeAgo(new Date(playlistAudio.addedAt))}
           </p>
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

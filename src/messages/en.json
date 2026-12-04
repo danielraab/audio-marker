@@ -464,7 +464,8 @@
       "title": "Soft Deleted Audios",
       "empty": "No soft deleted audios found.",
       "originalFilename": "Original filename:",
-      "filePath": "File path:"
+      "filePath": "File path:",
+      "fileDetails": "File details"
     },
     "playlists": {
       "title": "Soft Deleted Playlists",
@@ -771,7 +772,22 @@
     }
   },
   "RichTextEditor": {
-    "enterUrl": "Enter URL:"
+    "enterUrl": "Enter URL:",
+    "toolbar": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "heading1": "Heading 1",
+      "heading2": "Heading 2",
+      "bulletList": "Bullet list",
+      "orderedList": "Numbered list",
+      "alignLeft": "Align left",
+      "alignCenter": "Align center",
+      "alignRight": "Align right",
+      "link": "Link",
+      "undo": "Undo",
+      "redo": "Redo"
+    }
   },
   "VerificationEmail": {
     "subject": "Sign in to {host}",
@@ -801,5 +817,10 @@
   "VerifyRequestPage": {
     "title": "Check your email",
     "description": "A sign-in link has been sent to your email address."
+  },
+  "Pagination": {
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {page}"
   }
 }

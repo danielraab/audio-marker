@@ -1,7 +1,6 @@
 "use client";
 
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Chip } from "@heroui/chip";
+import { Card, Chip } from "@heroui/react";
 import { TrendingUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { RouterOutputs } from "~/trpc/react";
@@ -20,24 +19,24 @@ export default function TopAudiosCard({ topAudios }: TopAudiosCardProps) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center gap-2">
+      <Card.Header className="flex flex-row items-center gap-2">
         <TrendingUp size={20} />
         <h3 className="text-lg font-semibold">{t("topAudios.title")}</h3>
-      </CardHeader>
-      <CardBody>
+      </Card.Header>
+      <Card.Content>
         <div className="space-y-3">
           {topAudios.map((audio, index) => (
             <div
               key={audio.id}
-              className="flex items-center justify-between rounded-lg bg-default-100 p-3"
+              className="flex items-center justify-between rounded-lg bg-surface-secondary p-3"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-sm font-bold text-primary">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent/20 text-sm font-bold text-accent">
                   {index + 1}
                 </span>
                 <div>
                   <span className="font-medium">{audio.name}</span>
-                  <p className="text-xs text-default-400">
+                  <p className="text-xs text-muted">
                     {t("topAudios.createdBy")}{" "}
                     {audio.createdBy.name ??
                       audio.createdBy.email ??
@@ -45,13 +44,13 @@ export default function TopAudiosCard({ topAudios }: TopAudiosCardProps) {
                   </p>
                 </div>
               </div>
-              <Chip size="sm" variant="flat" color="primary">
+              <Chip size="sm" variant="soft" color="accent">
                 {t("topAudios.listens", { count: audio.listens })}
               </Chip>
             </div>
           ))}
         </div>
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }

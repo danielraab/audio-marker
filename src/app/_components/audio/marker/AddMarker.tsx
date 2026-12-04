@@ -1,4 +1,5 @@
-import { Button, Input, Switch } from "@heroui/react";
+import { Button, Input, TextField } from "@heroui/react";
+import { SwitchField } from "~/app/_components/ui/SwitchField";
 import { Plus } from "lucide-react";
 import { useState, useEffect } from "react";
 import { formatTime, roundTime } from "~/lib/time";
@@ -69,11 +70,11 @@ export default function AddMarker({
 
   return (
     <div className="flex flex-col gap-2 w-full">
-      <Switch
+      <SwitchField
         size="sm"
         isSelected={isSection}
         isDisabled={!hasValidRegion}
-        onValueChange={(checked) => {
+        onChange={(checked) => {
           setIsSection(checked);
           if (checked && sectionEndTime <= effectiveStartTime) {
             setSectionEndTime(effectiveStartTime + 10);
@@ -87,30 +88,30 @@ export default function AddMarker({
         <span className="text-sm">
           {t("createSection", { defaultMessage: "Create section" })}
         </span>
-      </Switch>
+      </SwitchField>
       <div className="flex flex-col sm:flex-row gap-2">
-        <Input
-          size="sm"
-          placeholder={t("labelPlaceholder")}
+        <TextField
+          aria-label={t("labelPlaceholder")}
           value={newMarkerLabel}
-          onValueChange={setNewMarkerLabel}
+          onChange={setNewMarkerLabel}
           className="grow"
-          onKeyPress={(e) => {
+          onKeyDown={(e) => {
             if (e.key === "Enter") {
               handleAdd();
             }
           }}
-        />
+        >
+          <Input placeholder={t("labelPlaceholder")} />
+        </TextField>
 
         {/* Quick Add Marker at Current Time */}
         <Button
           size="sm"
-          color="success"
-          variant="flat"
+          variant="secondary"
           onPress={handleAdd}
-          startContent={<Plus size={16} />}
           className="shrink-0"
         >
+          <Plus size={16} />
           {isSection
             ? t("addSection", {
                 start: formatTime(effectiveStartTime),

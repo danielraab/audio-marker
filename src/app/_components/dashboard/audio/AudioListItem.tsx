@@ -1,22 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Button,
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-  useDisclosure,
-  Card,
-  CardBody,
-  Chip,
-} from "@heroui/react";
+import { Button, Card, Chip, Modal, useOverlayState } from "@heroui/react";
 import { Globe, Lock, Headphones } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { api } from "~/trpc/react";
 import { AudioActionsDropdown } from "./AudioActionsDropdown";
+import { PendingButton } from "~/app/_components/ui/PendingButton";
 import { formatTimeAgo } from "~/lib/time";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -36,7 +26,7 @@ interface AudioListItemProps {
 
 export function AudioListItem({ audio }: AudioListItemProps) {
   const router = useRouter();
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const deleteModal = useOverlayState();
   const [selectedAudioId, setSelectedAudioId] = useState<string>("");
   const locale = useLocale();
   const t = useTranslations("AudioListItem");
@@ -44,7 +34,7 @@ export function AudioListItem({ audio }: AudioListItemProps) {
   const deleteAudioMutation = api.audio.deleteAudio.useMutation({
     onSuccess: () => {
       router.refresh();
-      onClose();
+      deleteModal.close();
     },
     onError: (error) => {
       console.error("Delete error:", error);
@@ -53,7 +43,7 @@ export function AudioListItem({ audio }: AudioListItemProps) {
 
   const handleDeleteClick = () => {
     setSelectedAudioId(audio.id);
-    onOpen();
+    deleteModal.open();
   };
 
   const handleConfirmDelete = () => {
@@ -65,7 +55,7 @@ export function AudioListItem({ audio }: AudioListItemProps) {
   return (
     <>
       <Card className="shadow-sm">
-        <CardBody className="gap-2">
+        <Card.Content className="gap-2">
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0 flex-1 flex-wrap">
               <h3 className="flex-shrink-0 text-lg font-semibold">
@@ -73,17 +63,13 @@ export function AudioListItem({ audio }: AudioListItemProps) {
               </h3>
               <div className="flex grow items-center gap-2 justify-between">
                 <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
-                  <Chip size="sm" variant="flat" color="primary">
+                  <Chip size="sm" variant="soft" color="accent">
                     {t("markers", { count: audio.markerCount })}
                   </Chip>
                   {audio.listenCounter !== undefined &&
                     audio.listenCounter > 0 && (
-                      <Chip
-                        size="sm"
-                        variant="flat"
-                        color="secondary"
-                        startContent={<Headphones size={14} />}
-                      >
+                      <Chip size="sm" variant="soft" color="accent">
+                        <Headphones size={14} />
                         {t("listens", { count: audio.listenCounter })}
                       </Chip>
                     )}
@@ -111,12 +97,12 @@ export function AudioListItem({ audio }: AudioListItemProps) {
             </div>
           </div>
           {audio.description && (
-            <p className="text-sm text-default-600 line-clamp-2">
+            <p className="text-sm text-muted line-clamp-2">
               {audio.description.substring(0, 100)}
               {audio.description.length > 100 ? "..." : ""}
             </p>
           )}
-          <div className="space-y-1 text-sm text-default-500">
+          <div className="space-y-1 text-sm text-muted">
             <p className="break-words">
               <span className="font-medium">
                 {t("labels.originalFileName")}
@@ -134,31 +120,36 @@ export function AudioListItem({ audio }: AudioListItemProps) {
               </p>
             )}
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
 
-      <Modal isOpen={isOpen} onClose={onClose}>
-        <ModalContent>
-          <ModalHeader className="flex flex-col gap-1">
-            {t("DeleteModal.title")}
-          </ModalHeader>
-          <ModalBody>
-            <p>{t("DeleteModal.body")}</p>
-          </ModalBody>
-          <ModalFooter>
-            <Button color="default" variant="light" onPress={onClose}>
-              {t("DeleteModal.cancel")}
-            </Button>
-            <Button
-              color="danger"
-              onPress={handleConfirmDelete}
-              isLoading={deleteAudioMutation.isPending}
-            >
-              {t("DeleteModal.delete")}
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+      <Modal.Backdrop
+        isOpen={deleteModal.isOpen}
+        onOpenChange={deleteModal.setOpen}
+      >
+        <Modal.Container>
+          <Modal.Dialog>
+            <Modal.Header>
+              <Modal.Heading>{t("DeleteModal.title")}</Modal.Heading>
+            </Modal.Header>
+            <Modal.Body>
+              <p>{t("DeleteModal.body")}</p>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="tertiary" slot="close">
+                {t("DeleteModal.cancel")}
+              </Button>
+              <PendingButton
+                variant="danger"
+                onPress={handleConfirmDelete}
+                isPending={deleteAudioMutation.isPending}
+              >
+                {t("DeleteModal.delete")}
+              </PendingButton>
+            </Modal.Footer>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </>
   );
 }

@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { api } from "~/trpc/react";
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Spinner } from "@heroui/spinner";
-import { Select, SelectItem } from "@heroui/select";
+import { Card, Spinner } from "@heroui/react";
+import { SelectField } from "~/app/_components/ui/SelectField";
 import { BarChart3 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
@@ -17,6 +16,9 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+
+// Second categorical hue after the accent; validated for light and dark surfaces.
+const PLAYLIST_LINE_COLOR = "#e76624";
 
 const TREND_RANGE_OPTIONS = [
   { value: "7", label: "7 days" },
@@ -48,32 +50,26 @@ export default function ListenTrendsCard() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <Card.Header className="flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
           <BarChart3 size={20} />
           <div>
             <h3 className="text-lg font-semibold">{t("listenTrends.title")}</h3>
-            <p className="text-xs text-default-400">
-              {t("listenTrends.subtitle")}
-            </p>
+            <p className="text-xs text-muted">{t("listenTrends.subtitle")}</p>
           </div>
         </div>
-        <Select
-          size="sm"
-          className="w-40"
-          selectedKeys={[String(trendDays)]}
-          onSelectionChange={(keys) => {
-            const value = Array.from(keys)[0];
-            if (value) setTrendDays(Number(value));
-          }}
+        <SelectField
           aria-label={t("listenTrends.timeRange")}
-        >
-          {TREND_RANGE_OPTIONS.map((option) => (
-            <SelectItem key={option.value}>{option.label}</SelectItem>
-          ))}
-        </Select>
-      </CardHeader>
-      <CardBody>
+          options={TREND_RANGE_OPTIONS.map((option) => ({
+            id: option.value,
+            label: option.label,
+          }))}
+          value={String(trendDays)}
+          onChange={(value) => setTrendDays(Number(value))}
+          className="w-40"
+        />
+      </Card.Header>
+      <Card.Content>
         {trendsLoading ? (
           <div className="flex items-center justify-center py-8">
             <Spinner size="sm" />
@@ -115,8 +111,8 @@ export default function ListenTrendsCard() {
                   }}
                   contentStyle={{
                     borderRadius: "8px",
-                    border: "1px solid hsl(var(--heroui-default-200))",
-                    backgroundColor: "hsl(var(--heroui-content1))",
+                    border: "1px solid var(--border)",
+                    backgroundColor: "var(--surface)",
                   }}
                 />
                 <Legend
@@ -127,7 +123,7 @@ export default function ListenTrendsCard() {
                     <span
                       style={{
                         color: hiddenLines.has(entry.dataKey as string)
-                          ? "hsl(var(--heroui-default-300))"
+                          ? "var(--muted)"
                           : undefined,
                         cursor: "pointer",
                       }}
@@ -140,7 +136,7 @@ export default function ListenTrendsCard() {
                   type="monotone"
                   dataKey="audioListens"
                   name={t("listenTrends.audioListens")}
-                  stroke="hsl(var(--heroui-primary))"
+                  stroke="var(--accent)"
                   strokeWidth={2}
                   dot={false}
                   activeDot={{ r: 4 }}
@@ -150,7 +146,7 @@ export default function ListenTrendsCard() {
                   type="monotone"
                   dataKey="playlistListens"
                   name={t("listenTrends.playlistListens")}
-                  stroke="hsl(var(--heroui-secondary))"
+                  stroke={PLAYLIST_LINE_COLOR}
                   strokeWidth={2}
                   dot={false}
                   activeDot={{ r: 4 }}
@@ -161,11 +157,11 @@ export default function ListenTrendsCard() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <BarChart3 className="mb-2 text-default-300" size={32} />
-            <p className="text-default-400">{t("listenTrends.noData")}</p>
+            <BarChart3 className="mb-2 text-muted" size={32} />
+            <p className="text-muted">{t("listenTrends.noData")}</p>
           </div>
         )}
-      </CardBody>
+      </Card.Content>
     </Card>
   );
 }
