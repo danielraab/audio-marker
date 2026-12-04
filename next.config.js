@@ -3,8 +3,7 @@
  * for Docker builds.
  */
 import "./src/env.js";
-// Sentry wrapper (imported lazily to avoid build issues if not installed yet)
-import * as Sentry from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { execSync } from "node:child_process";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -87,7 +86,7 @@ const config = {
 const withNextIntl = createNextIntlPlugin();
 const configWithIntl = withNextIntl(config);
 
-export default Sentry.withSentryConfig(configWithIntl, {
+export default withSentryConfig(configWithIntl, {
   org: "private-03t",
   project: "audio-marker",
   authToken: process.env.SENTRY_AUTH_TOKEN,
