@@ -70,4 +70,4 @@
 
 - [x] 9.1 Set the status of `docs/decisions/0002-migrate-to-heroui-v3.md` to "Accepted, implemented" and update it if the implementation deviated
 - [x] 9.2 Add a CHANGELOG entry under `[Unreleased]` (UI on HeroUI v3, removed v2 packages and `framer-motion`, visual changes)
-- [ ] 9.3 Open the PR, then close Dependabot PR #28 with a comment pointing to it
+- [x] 9.3 Open the PR, then close Dependabot PR #28 with a comment pointing to it
