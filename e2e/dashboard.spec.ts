@@ -48,7 +48,7 @@ test("uploading a non-MP3 file is rejected", async ({ page }) => {
     buffer: Buffer.from("not audio"),
   });
 
-  // The file is not taken over; the field keeps asking for an MP3.
+  await expect(page.getByText("Please select an MP3 file.")).toBeVisible();
   await expect(page.getByText("Choose an MP3 audio file")).toBeVisible();
   await expect(page.getByText("Selected: notes.txt")).toHaveCount(0);
 });

@@ -29,4 +29,4 @@ Add Playwright (`@playwright/test`) for end-to-end tests in `e2e/`:
 
 - Positive: player regressions caused by dependency updates (Next.js, WaveSurfer, React, the service worker) become visible before release, including on touch devices.
 - Negative: an e2e run takes a few minutes (production build plus about 24 browser tests). It needs a Chromium download (`pnpm exec playwright install chromium`), and on bare Linux it needs system libraries (`playwright install-deps`).
-- Follow-up: the fix for the file route also adds an e2e job to CI (`pnpm exec playwright install --with-deps chromium && make test-e2e`) and makes it required. That job stays out until then, because it would fail on purpose.
+- The CI job "E2E Tests" (`pnpm exec playwright install --with-deps chromium && make test-e2e`) was added together with the file route fix (decision 0003).

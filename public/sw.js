@@ -2,7 +2,8 @@
 // @ts-check
 
 const CACHE_NAME = 'audio-marker-v1';
-const AUDIO_CACHE_NAME = 'audio-marker-audio-v2';
+// v3: v2 entries (since v0.10.1) were stored without a length and are not seekable
+const AUDIO_CACHE_NAME = 'audio-marker-audio-v3';
 const STATIC_CACHE_NAME = 'audio-marker-static-v1';
 const PEAKS_CACHE_NAME = 'audio-marker-peaks-v1';
 const AUDIO_API_REGEX = /^\/api\/audio\/[^\/]+\/file$/;
@@ -101,9 +102,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Audio files - Cache First strategy with network fallback
+  // Audio files - Cache First, answering byte ranges so the player can seek
   if (isAudioRequest(request)) {
-    event.respondWith(handleCacheFirstRequest(request, url, AUDIO_CACHE_NAME, 'audio'));
+    event.respondWith(handleAudioRequest(event));
     return;
   }
 
@@ -186,6 +187,82 @@ function handleCacheFirstRequest(request, url, cacheName, label) {
         throw error;
       });
     });
+  });
+}
+
+/**
+ * Serves audio from the cache, sliced to the requested byte range. On a cache
+ * miss the request goes to the network (playback starts at once) while the
+ * complete file is cached in the background.
+ * @param {FetchEvent} event
+ */
+async function handleAudioRequest(event) {
+  const { request } = event;
+  const cache = await caches.open(AUDIO_CACHE_NAME);
+  const cachedResponse = await cache.match(request.url, { ignoreVary: true });
+  if (cachedResponse) {
+    return respondWithByteRange(cachedResponse, request.headers.get('range'));
+  }
+
+  event.waitUntil(cacheCompleteAudio(cache, request.url));
+  return fetch(request);
+}
+
+/**
+ * @param {Cache} cache
+ * @param {string} url
+ */
+async function cacheCompleteAudio(cache, url) {
+  try {
+    const response = await fetch(url);
+    if (response.status === 200) {
+      await cache.put(url, response);
+      console.log('[Service Worker] Cached audio:', new URL(url).pathname);
+    }
+  } catch (error) {
+    console.error('[Service Worker] Caching audio failed:', error);
+  }
+}
+
+/**
+ * Answers a `Range: bytes=…` request from a complete response (same rules as
+ * src/lib/httpRange.ts, which a static service worker cannot import).
+ * @param {Response} response
+ * @param {string | null} rangeHeader
+ */
+async function respondWithByteRange(response, rangeHeader) {
+  const blob = await response.blob();
+  const size = blob.size;
+  const headers = {
+    'Content-Type': response.headers.get('Content-Type') || 'audio/mpeg',
+    'Accept-Ranges': 'bytes',
+  };
+
+  const match = rangeHeader && /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+  if (!match || (!match[1] && !match[2])) {
+    return new Response(blob, {
+      status: 200,
+      headers: { ...headers, 'Content-Length': String(size) },
+    });
+  }
+
+  const suffixLength = match[1] ? 0 : Number(match[2]);
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - suffixLength);
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (size === 0 || start >= size || start > end || (!match[1] && suffixLength === 0)) {
+    return new Response(null, {
+      status: 416,
+      headers: { ...headers, 'Content-Range': `bytes */${size}` },
+    });
+  }
+
+  return new Response(blob.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      ...headers,
+      'Content-Length': String(end - start + 1),
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+    },
   });
 }
 

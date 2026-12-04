@@ -40,6 +40,7 @@ pnpm test:e2e --project=android-chrome -g "section"
 - **Test data**: each mutating spec has its own seeded audio or playlist (see `e2e/support/fixture.ts`), so specs stay independent. Navigate with `openPage()` from `e2e/support/navigation.ts`: it waits until the page is hydrated, so clicks are not lost.
 - **Production build by default**: only production builds let the service worker cache audio. `E2E_SERVER=dev` is meant for writing tests, not for judging player behaviour.
 - **Known-good baseline**: `v0.10.0` passes all 43 specs. To check another version, copy `e2e/` and `playwright.config.ts` into a checkout of it and add `@playwright/test`.
+- **CI**: the "E2E Tests" job in `.github/workflows/ci.yml` runs the suite; on failure the Playwright report is uploaded as an artifact.
 - **Failures** keep a trace and video in `test-results/`. Open them with `pnpm exec playwright show-trace <trace.zip>`.
 
 ## Test Coverage

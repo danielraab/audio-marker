@@ -42,6 +42,12 @@ export class ListenPage {
     const url = `/audios/${audioId}/listen`;
     await this.page.goto(url);
     if (visit === "returning-visit") {
+      // Once the service worker controls the page it caches the audio file;
+      // the second reload is then served from that cache.
+      await this.page.waitForFunction(
+        () => !!navigator.serviceWorker?.controller,
+      );
+      await this.page.reload();
       await this.waitUntilAudioCachedByServiceWorker(audioId);
       await this.page.reload();
     }
