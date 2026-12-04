@@ -33,5 +33,5 @@
 - [x] 5.1 `make check` passes
 - [x] 5.2 `make test-ci` passes (typecheck, lint, unit tests)
 - [x] 5.3 `make test-e2e` passes, including the sign-in and passkey flows
-- [ ] 5.4 Resolve the open question about e2e runs against older releases (design.md)
-- [ ] 5.5 Open the PR and close Dependabot PR #29 with a link to it
+- [x] 5.4 Resolve the open question about e2e runs against older releases (design.md)
+- [x] 5.5 Open the PR and close Dependabot PR #29 with a link to it
