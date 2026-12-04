@@ -33,7 +33,7 @@
     "@better-auth/passkey": "^1.7.29",
     "@hello-pangea/dnd": "^18.0.1",
     "@heroui/react": "^3.2.8",
-    "@prisma/client": "^6.5.0",
+    "@prisma/client": "^7.10.1",
     "@react-aria/ssr": "^3.10.1",
     "@react-aria/utils": "^3.34.1",
     "@sentry/nextjs": "^10.78.0",
