@@ -2,7 +2,8 @@
 // @ts-check
 
 const CACHE_NAME = 'audio-marker-v1';
-const AUDIO_CACHE_NAME = 'audio-marker-audio-v2';
+// v3: v2 entries (since v0.10.1) were stored without a length and are not seekable
+const AUDIO_CACHE_NAME = 'audio-marker-audio-v3';
 const STATIC_CACHE_NAME = 'audio-marker-static-v1';
 const PEAKS_CACHE_NAME = 'audio-marker-peaks-v1';
 const AUDIO_API_REGEX = /^\/api\/audio\/[^\/]+\/file$/;
@@ -23,6 +24,47 @@ try {
 }
 
 const isProduction = () => IS_PRODUCTION;
+
+/**
+ * URLs of completely cached audio files. Fetch handlers must decide
+ * synchronously whether to answer a request, so this mirrors the audio cache.
+ * @type {Set<string>}
+ */
+const cachedAudioUrls = new Set();
+/** @type {Set<string>} */
+const pendingAudioDownloads = new Set();
+/**
+ * Where each page (client) gets an audio file from: `true` = cache, `false` =
+ * network. Chrome fails with PIPELINE_ERROR_READ when the range requests of
+ * one media element mix service worker and network responses, so the first
+ * request of a page decides for all following ones.
+ * @type {Map<string, boolean>}
+ */
+const audioSourceByClient = new Map();
+const MAX_TRACKED_AUDIO_CLIENTS = 100;
+
+/**
+ * @param {FetchEvent} event
+ */
+function servesAudioFromCache(event) {
+  const key = `${event.clientId} ${event.request.url}`;
+  let fromCache = audioSourceByClient.get(key);
+  if (fromCache === undefined) {
+    fromCache = cachedAudioUrls.has(event.request.url);
+    audioSourceByClient.set(key, fromCache);
+    if (audioSourceByClient.size > MAX_TRACKED_AUDIO_CLIENTS) {
+      const oldestKey = audioSourceByClient.keys().next().value;
+      if (oldestKey !== undefined) audioSourceByClient.delete(oldestKey);
+    }
+  }
+  return fromCache;
+}
+
+caches
+  .open(AUDIO_CACHE_NAME)
+  .then((cache) => cache.keys())
+  .then((requests) => requests.forEach((request) => cachedAudioUrls.add(request.url)))
+  .catch((error) => console.error('[Service Worker] Reading audio cache failed:', error));
 
 // Static assets to cache on install
 const STATIC_ASSETS = [
@@ -101,9 +143,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Audio files - Cache First strategy with network fallback
+  // Audio files - served from the cache with byte ranges so the player can
+  // seek. Uncached audio goes straight to the network and is cached in the
+  // background for the next page view.
   if (isAudioRequest(request)) {
-    event.respondWith(handleCacheFirstRequest(request, url, AUDIO_CACHE_NAME, 'audio'));
+    if (servesAudioFromCache(event)) {
+      event.respondWith(serveCachedAudio(request));
+    } else {
+      event.waitUntil(cacheCompleteAudio(request.url));
+    }
     return;
   }
 
@@ -189,6 +237,83 @@ function handleCacheFirstRequest(request, url, cacheName, label) {
   });
 }
 
+/**
+ * @param {Request} request
+ */
+async function serveCachedAudio(request) {
+  const cache = await caches.open(AUDIO_CACHE_NAME);
+  const cachedResponse = await cache.match(request.url, { ignoreVary: true });
+  if (!cachedResponse) {
+    cachedAudioUrls.delete(request.url);
+    return fetch(request);
+  }
+  return respondWithByteRange(cachedResponse, request.headers.get('range'));
+}
+
+/**
+ * Downloads the complete file once (a view triggers several range requests).
+ * @param {string} url
+ */
+async function cacheCompleteAudio(url) {
+  if (pendingAudioDownloads.has(url)) return;
+  pendingAudioDownloads.add(url);
+  try {
+    const response = await fetch(url);
+    if (response.status === 200) {
+      const cache = await caches.open(AUDIO_CACHE_NAME);
+      await cache.put(url, response);
+      cachedAudioUrls.add(url);
+      console.log('[Service Worker] Cached audio:', new URL(url).pathname);
+    }
+  } catch (error) {
+    console.error('[Service Worker] Caching audio failed:', error);
+  } finally {
+    pendingAudioDownloads.delete(url);
+  }
+}
+
+/**
+ * Answers a `Range: bytes=…` request from a complete response (same rules as
+ * src/lib/httpRange.ts, which a static service worker cannot import).
+ * @param {Response} response
+ * @param {string | null} rangeHeader
+ */
+async function respondWithByteRange(response, rangeHeader) {
+  const blob = await response.blob();
+  const size = blob.size;
+  const headers = {
+    'Content-Type': response.headers.get('Content-Type') || 'audio/mpeg',
+    'Accept-Ranges': 'bytes',
+  };
+
+  const match = rangeHeader && /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+  if (!match || (!match[1] && !match[2])) {
+    return new Response(blob, {
+      status: 200,
+      headers: { ...headers, 'Content-Length': String(size) },
+    });
+  }
+
+  const suffixLength = match[1] ? 0 : Number(match[2]);
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - suffixLength);
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (size === 0 || start >= size || start > end || (!match[1] && suffixLength === 0)) {
+    return new Response(null, {
+      status: 416,
+      headers: { ...headers, 'Content-Range': `bytes */${size}` },
+    });
+  }
+
+  return new Response(blob.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      ...headers,
+      'Content-Length': String(end - start + 1),
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+    },
+  });
+}
+
 // Helper functions
 function isPeaksRequest(request) {
   const url = new URL(request.url);
@@ -257,6 +382,7 @@ self.addEventListener('message', (event) => {
   }
 
   if (data && data.type === 'CLEAR_CACHE') {
+    cachedAudioUrls.clear();
     event.waitUntil(
       caches.keys().then((cacheNames) => {
         return Promise.all(

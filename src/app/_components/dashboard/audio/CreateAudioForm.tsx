@@ -40,6 +40,7 @@ export default function CreateAudioForm() {
         !selectedFile.type.includes("audio/mpeg") &&
         !selectedFile.type.includes("audio/mp3")
       ) {
+        setStatus("error");
         setMessage(t("fileInvalidType"));
         setFile(null);
         return;
@@ -48,6 +49,7 @@ export default function CreateAudioForm() {
       // Validate file extension
       const fileExtension = selectedFile.name.split(".").pop()?.toLowerCase();
       if (fileExtension !== "mp3") {
+        setStatus("error");
         setMessage(t("fileInvalidExtension"));
         setFile(null);
         return;
