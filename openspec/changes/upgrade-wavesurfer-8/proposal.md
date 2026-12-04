@@ -6,7 +6,7 @@ Dependabot PR #33 bumps `wavesurfer.js` from 7.12.5 to 8.1.1 and fails the CI ty
 
 - Bump `wavesurfer.js` to `^8.1.1`. Done in Dependabot PR #33.
 - `AudioPlayer.tsx`: type the regions plugin ref with the instance type returned by `RegionsPlugin.create()` instead of the `RegionsPlugin` class type. Markers, sections and the selection behave as before.
-- Add decision record `docs/decisions/0007-upgrade-wavesurfer-8.md` and a changelog entry.
+- Add decision record `docs/decisions/0008-upgrade-wavesurfer-8.md` and a changelog entry.
 
 ## Capabilities
 

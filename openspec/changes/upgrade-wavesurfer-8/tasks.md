@@ -5,7 +5,7 @@
 
 ## 2. Documentation
 
-- [x] 2.1 Add decision record `docs/decisions/0007-upgrade-wavesurfer-8.md`
+- [x] 2.1 Add decision record `docs/decisions/0008-upgrade-wavesurfer-8.md`
 - [x] 2.2 Add a changelog entry
 
 ## 3. Verification

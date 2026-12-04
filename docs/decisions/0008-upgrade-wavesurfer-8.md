@@ -1,4 +1,4 @@
-# 0007: Upgrade to wavesurfer.js 8
+# 0008: Upgrade to wavesurfer.js 8
 
 - **Status**: Accepted, implemented
 - **Date**: 2026-12-04
