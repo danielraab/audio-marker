@@ -119,8 +119,8 @@ importers:
         specifier: ^14.0.3
         version: 14.0.3
       wavesurfer.js:
-        specifier: ^7.10.2
-        version: 7.12.5
+        specifier: ^8.1.1
+        version: 8.1.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -4292,8 +4292,8 @@ packages:
     resolution: {integrity: sha512-5H3Tce2GfzWbcr9VnSqyak2whFaONw4BdmI5BDnMXold4qSlCFd64XaMQESRh2vkDKmdUkv6rUo17UvZ9f9nXw==}
     engines: {node: '>=10.13.0'}
 
-  wavesurfer.js@7.12.5:
-    resolution: {integrity: sha512-MSZcA13R9ZlxgYpzfakaSYf8dz5tCdZKYbjtN1qnKbCi+UoyfaTuhvjlXHrITi/fgeO3qWfsH7U3BP1AKnwRNg==}
+  wavesurfer.js@8.1.1:
+    resolution: {integrity: sha512-Bcs4PqL9FKO6UfKBYW2VdDA0uK14TIYMZ2qEouyGKJNRQq4f0Xk9gMHZVyvCTRFtm0lDa16s54C21sAHmZTk+g==}
 
   web-vitals@6.2.3:
     resolution: {integrity: sha512-Dmy+vdO1UPMqXiAtZSNayhl4f794Bxfd94W4HIj2HlYtczEQfEOon969memlcpcHrTuOKLa5baFjX7WbgmOq+A==}
@@ -8173,7 +8173,7 @@ snapshots:
       graceful-fs: 4.2.12
     optional: true
 
-  wavesurfer.js@7.12.5: {}
+  wavesurfer.js@8.1.1: {}
 
   web-vitals@6.2.3: {}
 

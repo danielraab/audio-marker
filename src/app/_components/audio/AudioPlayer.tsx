@@ -70,7 +70,9 @@ export default function AudioPlayer({
   // WaveSurfer refs
   const waveformRef = useRef<HTMLDivElement>(null);
   const wavesurfer = useRef<WaveSurfer | null>(null);
-  const regionsPlugin = useRef<RegionsPlugin | null>(null);
+  const regionsPlugin = useRef<ReturnType<typeof RegionsPlugin.create> | null>(
+    null,
+  );
 
   // Playback state
   const [isPlaying, setIsPlaying] = useState(false);
