@@ -25,9 +25,7 @@ test.describe("signed in as owner", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByPlaceholder("Search audio files...").fill(candidate);
     await dialog.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(
-      dialog.getByRole("button", { name: "In Playlist" }),
-    ).toBeVisible();
+    await expect(dialog.getByText("In Playlist")).toBeVisible();
     await dialog.getByRole("button", { name: "Close" }).last().click();
 
     await expect(page.getByText("Audio Files (1)")).toBeVisible();

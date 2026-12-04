@@ -25,7 +25,7 @@ Always act as a senior developer which has clean code and clean architecutre pri
 
 ## Testing instructions
 
-- Use `make` targets for setup and tests (see `make help`): `make setup` installs dependencies, `make test` runs the tests, `make test-ci` runs the full CI suite (typecheck, lint, tests).
+- Use `make` targets for setup and tests (see `make help`): `make setup` installs dependencies, `make test` runs the tests, `make test-ci` runs typecheck, lint and unit tests, `make test-e2e` runs the Playwright end-to-end tests.
 - Find the CI plan in the .github/workflows folder.
 - Fix any test or type errors until the whole suite is green.
 - Add or update tests for the code you change, even if nobody asked.
@@ -35,7 +35,7 @@ Always act as a senior developer which has clean code and clean architecutre pri
 ## PR and commit instructions
 
 - Create a own branch for your changes
-- All tests must pass locally (`make test-ci`) before creating a PR.
+- **Before creating a PR or pushing to an existing PR, all tests must run and succeed locally**: `make test-ci` (typecheck, lint, unit tests) **and** `make test-e2e` (Playwright). `make test-ci` does not include the e2e tests, so run both. Do not push while any test fails.
 - Always run `make check` before asking for a commit.
 - add changes to the changelog markdown file
 

@@ -66,6 +66,8 @@ export default function UserMenu() {
           </div>
         )}
         <Dropdown.Menu
+          // Remount on sign-in/out: React Aria throws if an item's id changes in place.
+          key={user ? "user" : "guest"}
           aria-label={user ? t("userMenuAriaLabel") : t("authMenuAriaLabel")}
           onAction={handleAction}
         >

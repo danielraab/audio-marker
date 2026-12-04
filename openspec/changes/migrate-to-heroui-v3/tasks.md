@@ -64,6 +64,7 @@
 - [ ] 8.2 Check accessibility: every form field has a label, every icon-only button has an `aria-label`, and dialogs trap and return focus (keyboard pass through each dialog)
 - [ ] 8.3 Check both locales (`en`, `de`) on the main pages for text overflow in the new components
 - [x] 8.4 `make check` and `make test-ci` green; `pnpm build` succeeds
+- [x] 8.5 `make test-e2e` green: user menu remounts on sign-in/out (React Aria forbids changing an item id in place); e2e selectors follow the v3 markup (delete-marker button by `aria-label`, "In Playlist" is a chip)
 
 ## 9. Documentation and release
 
