@@ -36,7 +36,14 @@
 - [x] 6.2 E2E test: the blocked user's existing session is not accepted (page shows the signed-out view)
 - [x] 6.3 E2E test: admin system settings show "Restricted" and the configured entries
 
-## 7. Specs, docs and verification
+## 7. Exit on invalid configuration
 
-- [x] 7.1 Add the changelog entry under `[Unreleased]` → `Added` in `CHANGELOG.md`
-- [x] 7.2 Run `make check`, `make test-ci` and `make test-e2e`; fix everything until green
+- [x] 7.1 Add `src/server/startupCheck.ts` with `exitOnInvalidConfig()` (imports env, parses the allowlist, on failure writes the error to stderr and calls `process.exit(1)`) and unit tests
+- [x] 7.2 Call it first in `register()` of `src/instrumentation.ts` for the Node.js runtime (dynamic import)
+- [x] 7.3 Verify with the standalone server (`node .next/standalone/server.js`): an invalid allowlist exits with code 1, a valid one starts
+
+## 8. Specs, docs and verification
+
+- [x] 8.1 Add the changelog entry under `[Unreleased]` → `Added` in `CHANGELOG.md`
+- [x] 8.2 Update the changelog entry: an invalid value stops the server at startup
+- [x] 8.3 Run `make check`, `make test-ci` and `make test-e2e`; fix everything until green

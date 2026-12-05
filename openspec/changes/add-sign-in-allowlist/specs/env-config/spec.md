@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Sign-in allowlist env var
-The app SHALL read `AUTH_EMAIL_ALLOWLIST` as a comma-separated list of entries. Each entry SHALL be trimmed and lower-cased. An entry SHALL be either `*` alone, or a non-empty local part and a non-empty domain separated by exactly one `@`, made of characters allowed in email addresses plus `*` as wildcard. When the variable is unset, the allowlist SHALL be `*`. The app SHALL NOT start when the value is empty or blank, contains an empty entry, or contains an invalid entry, and the error SHALL name `AUTH_EMAIL_ALLOWLIST`.
+The app SHALL read `AUTH_EMAIL_ALLOWLIST` as a comma-separated list of entries. Each entry SHALL be trimmed and lower-cased. An entry SHALL be either `*` alone, or a non-empty local part and a non-empty domain separated by exactly one `@`, made of characters allowed in email addresses plus `*` as wildcard. When the variable is unset, the allowlist SHALL be `*`. The app SHALL NOT start when the value is empty or blank, contains an empty entry, or contains an invalid entry: the server SHALL write an error naming `AUTH_EMAIL_ALLOWLIST` and exit with a non-zero code, also when env validation is skipped.
 
 #### Scenario: Not set
 - **WHEN** `AUTH_EMAIL_ALLOWLIST` is not set
@@ -23,6 +23,10 @@ The app SHALL read `AUTH_EMAIL_ALLOWLIST` as a comma-separated list of entries. 
 - **WHEN** an entry has no `@`, more than one `@`, an empty local part or domain, or a character not allowed in email addresses (e.g. `draab.at`, `a@b@c.at`, `@draab.at`, `a b@draab.at`)
 - **THEN** the app does not start and reports `AUTH_EMAIL_ALLOWLIST` as invalid
 
+#### Scenario: Server start with an invalid allowlist
+- **WHEN** the server starts (`next start`, `next dev` or the standalone `node server.js`) and `AUTH_EMAIL_ALLOWLIST` is invalid
+- **THEN** it writes an error naming the problem to stderr and exits with a non-zero code before serving requests
+
 #### Scenario: Env validation skipped
-- **WHEN** the app runs with `SKIP_ENV_VALIDATION` and `AUTH_EMAIL_ALLOWLIST` is invalid
-- **THEN** the first allowlist check throws an error instead of allowing the address
+- **WHEN** the server starts with `SKIP_ENV_VALIDATION` and `AUTH_EMAIL_ALLOWLIST` is invalid
+- **THEN** it still writes an error and exits, and any allowlist check that runs anyway throws instead of allowing the address

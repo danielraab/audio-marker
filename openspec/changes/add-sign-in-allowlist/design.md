@@ -75,11 +75,21 @@ The env value stays the validated **string**, not the parsed array. Under `SKIP_
 
 Alternative: zod `.transform` to `string[]`. Rejected: with skipped validation the consumer would get a string where it expects an array.
 
-### 4. Matching uses the stored user email
+### 4. The server exits on invalid configuration at startup
+
+t3-env throws when `src/env.js` is first imported. `next start` imports it through `next.config.js`, but the standalone server used in Docker (`node server.js`) has the config built in and imports `env.js` only through the instrumentation hook. Next.js logs the hook error and keeps serving every request with 500.
+
+`register()` in `src/instrumentation.ts` therefore first runs `exitOnInvalidConfig()` (`src/server/startupCheck.ts`) for the Node.js runtime. It imports the env and parses the allowlist through `getEmailAllowlist()`, so it also catches an invalid allowlist under `SKIP_ENV_VALIDATION`. On failure it writes `❌ Invalid configuration, the app does not start: <message>` to stderr and calls `process.exit(1)`. The module is imported dynamically in the Node.js branch, so `process.exit` never reaches the edge bundle.
+
+This stops the server for every invalid env var, not only the allowlist. That is intended: a half-running server that fails every request is never useful.
+
+Alternative: check only in the auth code on first use. Rejected: the server would keep running and fail every sign-in.
+
+### 5. Matching uses the stored user email
 
 For ③ and ④ the check uses the email stored in the app's `User` table. For ① it is the address entered; for ② it is the email from the Authentik profile. This keeps the rule consistent per user, and a passkey user cannot get around it.
 
-### 5. Admin settings: rename the query, show the list as chips
+### 6. Admin settings: rename the query, show the list as chips
 
 `admin.systemSettings.getRegistrationStatus` becomes `getEmailAuthSettings` and returns `{ registrationEnabled, emailAllowlist: string[] }` (parsed entries). The procedure keeps `requireAdmin`. Only `SystemSettingsSection.tsx` calls it.
 
