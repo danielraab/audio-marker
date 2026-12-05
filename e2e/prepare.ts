@@ -48,6 +48,7 @@ async function seed(prisma: PrismaClient) {
     owner: "",
     signOut: "",
     admin: "",
+    notAllowed: "",
   };
   // The migrations insert default legal pages; the fixture starts without any.
   await prisma.legalInformation.deleteMany();

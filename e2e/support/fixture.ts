@@ -37,7 +37,17 @@ export const users = {
     isAdmin: true,
     storageState: path.join(AUTH_STATE_DIR, "admin.json"),
   },
+  /** Has a session, but is not on `E2E_EMAIL_ALLOWLIST`. */
+  notAllowed: {
+    email: "outsider@example.org",
+    name: "E2E Not Allowed",
+    isAdmin: false,
+    storageState: path.join(AUTH_STATE_DIR, "not-allowed.json"),
+  },
 };
+
+/** Matches every seeded user except `users.notAllowed`. */
+export const E2E_EMAIL_ALLOWLIST = "e2e-*@example.com";
 
 /** Public audio used by the player specs. */
 export const testAudio = {

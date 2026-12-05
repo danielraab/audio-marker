@@ -7,7 +7,8 @@ export type SignInErrorKey =
   | "default";
 
 const SIGN_IN_ERROR_KEYS = new Map<string, SignInErrorKey>([
-  // Disabled user or blocked registration: no session is created
+  // Disabled user, blocked registration or address not on the allowlist
+  ["unable_to_create_user", "accessDenied"],
   ["failed_to_create_session", "accessDenied"],
   ["unable_to_create_session", "accessDenied"],
   ["new_user_signup_disabled", "accessDenied"],

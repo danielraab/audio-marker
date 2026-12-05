@@ -17,6 +17,7 @@ import {
 } from "./hooks";
 import { passkeyConfig } from "./passkey/config";
 import { getPasskeyRegistrationError } from "./passkey/registrationRules";
+import { allowlistedMagicLink, checkSignIn } from "./signInAllowlist";
 import { sendMagicLink } from "./verificationEmail";
 
 const PASSKEY_REGISTRATION_PATHS = new Set([
@@ -57,10 +58,11 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Better Auth sends an empty name for magic link sign-ups; store it as "no name"
-        before: async (user) => ({
-          data: { ...user, name: user.name || undefined },
-        }),
+        before: async (user) => {
+          if (!checkSignIn(user.email, "user-create")) return false;
+          // Better Auth sends an empty name for magic link sign-ups; store it as "no name"
+          return { data: { ...user, name: user.name || undefined } };
+        },
       },
     },
     session: {
@@ -76,6 +78,7 @@ export const auth = betterAuth({
             );
             return false;
           }
+          if (!checkSignIn(user.email, "session")) return false;
           return {
             data: {
               freshAuthAt: isFreshSignInPath(ctx?.path) ? new Date() : null,
@@ -116,7 +119,7 @@ export const auth = betterAuth({
     ...(env.EMAIL_SERVER_HOST
       ? [
           magicLink({
-            sendMagicLink,
+            sendMagicLink: allowlistedMagicLink(sendMagicLink),
             disableSignUp: !env.MAIL_REGISTRATION_ENABLED,
           }),
         ]

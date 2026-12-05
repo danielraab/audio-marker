@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("~/env", () => ({
-  env: { AUTH_PASSKEY_DISABLED: false, AUTH_URL: "https://audio.example.com" },
+  env: {
+    AUTH_PASSKEY_DISABLED: false,
+    AUTH_URL: "https://audio.example.com",
+    AUTH_EMAIL_ALLOWLIST: "*@example.com",
+  },
 }));
 
 const { toSession } = await import("./session");
@@ -49,6 +53,12 @@ describe("toSession", () => {
   it("returns no session for disabled users", () => {
     expect(
       toSession({ session, user: { ...user, isDisabled: true } }),
+    ).toBeNull();
+  });
+
+  it("returns no session for users not on the sign-in allowlist", () => {
+    expect(
+      toSession({ session, user: { ...user, email: "ada@example.org" } }),
     ).toBeNull();
   });
 

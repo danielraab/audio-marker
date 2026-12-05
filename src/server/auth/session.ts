@@ -1,4 +1,5 @@
 import { getPasskeyAddableUntil } from "./passkey/config";
+import { isSignInAllowed } from "./signInAllowlist";
 
 export interface SessionUser {
   id: string;
@@ -21,12 +22,15 @@ interface BetterAuthSession {
   user: Omit<SessionUser, "image"> & { image?: string | null };
 }
 
-/** Reduces a Better Auth session to the fields the app uses; disabled users get no session. */
+/**
+ * Reduces a Better Auth session to the fields the app uses. Disabled users and
+ * users no longer on the sign-in allowlist get no session.
+ */
 export function toSession({
   session,
   user,
 }: BetterAuthSession): Session | null {
-  if (user.isDisabled) return null;
+  if (user.isDisabled || !isSignInAllowed(user.email)) return null;
   return {
     expires: session.expiresAt.toISOString(),
     passkeyAddableUntil:

@@ -1,5 +1,6 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
+import { parseEmailAllowlist } from "./lib/emailAllowlist.js";
 
 export const env = createEnv({
   /**
@@ -40,6 +41,17 @@ export const env = createEnv({
       .string()
       .transform((val) => val !== "false")
       .default(true),
+    // Comma-separated addresses or `*` patterns; checked for every sign-in method
+    AUTH_EMAIL_ALLOWLIST: z.string().superRefine((value, ctx) => {
+      try {
+        parseEmailAllowlist(value);
+      } catch (error) {
+        ctx.addIssue({
+          code: "custom",
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }),
 
     REQUIRE_AUTH_FOR_PUBLIC_CONTENT: z
       .string()
@@ -84,6 +96,8 @@ export const env = createEnv({
     EMAIL_SERVER_PASSWORD: process.env.EMAIL_SERVER_PASSWORD,
     EMAIL_FROM: process.env.EMAIL_FROM,
     MAIL_REGISTRATION_ENABLED: process.env.MAIL_REGISTRATION_ENABLED,
+    // Default applied here, so that an empty value fails validation instead
+    AUTH_EMAIL_ALLOWLIST: process.env.AUTH_EMAIL_ALLOWLIST ?? "*",
 
     REQUIRE_AUTH_FOR_PUBLIC_CONTENT:
       process.env.REQUIRE_AUTH_FOR_PUBLIC_CONTENT,
