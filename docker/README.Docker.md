@@ -54,6 +54,7 @@ The Dockerfile declares `/app/data` as a `VOLUME`. If you don't mount a volume t
 | `DATABASE_URL` | SQLite database path | `file:/app/data/db.sqlite` |
 | `AUTH_URL` | Public application URL for authentication; also defines the passkey domain | `http://localhost:3000` |
 | `AUTH_PASSKEY_DISABLED` | Set to `true` to disable passkey sign-in | `false` |
+| `AUTH_EMAIL_ALLOWLIST` | Comma-separated email addresses or `*` patterns allowed to sign in with any method (e.g. `admin@example.com,*@example.com`). Must not be empty; include your own address | `*` |
 | `AUTH_SECRET` | Secret key for signing sessions (Better Auth) | Required |
 | `AUTH_AUTHENTIK_ID` | Authentik OAuth client ID | Required |
 | `AUTH_AUTHENTIK_SECRET` | Authentik OAuth client secret | Required |

@@ -1,0 +1,28 @@
+## ADDED Requirements
+
+### Requirement: Sign-in allowlist env var
+The app SHALL read `AUTH_EMAIL_ALLOWLIST` as a comma-separated list of entries. Each entry SHALL be trimmed and lower-cased. An entry SHALL be either `*` alone, or a non-empty local part and a non-empty domain separated by exactly one `@`, made of characters allowed in email addresses plus `*` as wildcard. When the variable is unset, the allowlist SHALL be `*`. The app SHALL NOT start when the value is empty or blank, contains an empty entry, or contains an invalid entry, and the error SHALL name `AUTH_EMAIL_ALLOWLIST`.
+
+#### Scenario: Not set
+- **WHEN** `AUTH_EMAIL_ALLOWLIST` is not set
+- **THEN** the app starts and the allowlist is `*`
+
+#### Scenario: Valid list
+- **WHEN** `AUTH_EMAIL_ALLOWLIST=" Daniel@Draab.at , *@draab.at,tester*@draab.at"`
+- **THEN** the app starts and the allowlist is `daniel@draab.at`, `*@draab.at`, `tester*@draab.at`
+
+#### Scenario: Empty value
+- **WHEN** `AUTH_EMAIL_ALLOWLIST=""` or `AUTH_EMAIL_ALLOWLIST="  "`
+- **THEN** the app does not start and reports `AUTH_EMAIL_ALLOWLIST` as invalid
+
+#### Scenario: Empty entry
+- **WHEN** `AUTH_EMAIL_ALLOWLIST="a@draab.at,,*@draab.at"` or `AUTH_EMAIL_ALLOWLIST="a@draab.at,"`
+- **THEN** the app does not start and reports `AUTH_EMAIL_ALLOWLIST` as invalid
+
+#### Scenario: Invalid entry
+- **WHEN** an entry has no `@`, more than one `@`, an empty local part or domain, or a character not allowed in email addresses (e.g. `draab.at`, `a@b@c.at`, `@draab.at`, `a b@draab.at`)
+- **THEN** the app does not start and reports `AUTH_EMAIL_ALLOWLIST` as invalid
+
+#### Scenario: Env validation skipped
+- **WHEN** the app runs with `SKIP_ENV_VALIDATION` and `AUTH_EMAIL_ALLOWLIST` is invalid
+- **THEN** the first allowlist check throws an error instead of allowing the address

@@ -12,7 +12,7 @@ export default function SystemSettingsSection() {
   const utils = api.useUtils();
 
   const { data: settings, isLoading: isRegStatusLoading } =
-    api.admin.systemSettings.getRegistrationStatus.useQuery();
+    api.admin.systemSettings.getEmailAuthSettings.useQuery();
   const { data: headData, isLoading: isHeadLoading } =
     api.admin.systemSettings.getHeadInjection.useQuery();
 
@@ -40,6 +40,8 @@ export default function SystemSettingsSection() {
   }
 
   const registrationEnabled = settings?.registrationEnabled ?? true;
+  const emailAllowlist = settings?.emailAllowlist ?? ["*"];
+  const allowsEveryone = emailAllowlist.includes("*");
   const currentHead = headValue ?? headData?.value ?? "";
 
   const handleSaveHead = () => {
@@ -76,6 +78,41 @@ export default function SystemSettingsSection() {
               {registrationEnabled
                 ? t("authSettings.status.enabled")
                 : t("authSettings.status.disabled")}
+            </Chip>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-start justify-between gap-2 border-t border-separator pt-4">
+            <div className="min-w-0 flex-1">
+              <h4 className="text-sm font-medium">
+                {t("authSettings.emailAllowlist.title")}
+              </h4>
+              <p className="text-sm text-muted">
+                {allowsEveryone
+                  ? t("authSettings.emailAllowlist.descriptionAll")
+                  : t("authSettings.emailAllowlist.descriptionRestricted")}
+              </p>
+              {!allowsEveryone && (
+                <ul
+                  className="mt-2 flex flex-wrap gap-1.5"
+                  aria-label={t("authSettings.emailAllowlist.title")}
+                >
+                  {emailAllowlist.map((entry) => (
+                    <li key={entry}>
+                      <Chip size="sm" variant="soft">
+                        <span className="font-mono">{entry}</span>
+                      </Chip>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-xs text-muted mt-2">
+                {t("authSettings.emailAllowlist.note")}
+              </p>
+            </div>
+            <Chip color={allowsEveryone ? "default" : "accent"} variant="soft">
+              {allowsEveryone
+                ? t("authSettings.emailAllowlist.status.all")
+                : t("authSettings.emailAllowlist.status.restricted")}
             </Chip>
           </div>
         </Card.Content>

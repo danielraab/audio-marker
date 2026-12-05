@@ -6,6 +6,7 @@ describe("getSignInErrorKey", () => {
     expect(getSignInErrorKey("failed_to_create_session")).toBe("accessDenied");
     expect(getSignInErrorKey("unable_to_create_session")).toBe("accessDenied");
     expect(getSignInErrorKey("new_user_signup_disabled")).toBe("accessDenied");
+    expect(getSignInErrorKey("unable_to_create_user")).toBe("accessDenied");
   });
 
   it("maps invalid or expired magic links to verification", () => {

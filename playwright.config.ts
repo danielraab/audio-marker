@@ -3,6 +3,7 @@ import {
   E2E_AUTH_SECRET,
   E2E_BASE_URL,
   E2E_DATABASE_URL,
+  E2E_EMAIL_ALLOWLIST,
   E2E_PORT,
 } from "./e2e/support/fixture";
 
@@ -51,6 +52,7 @@ export default defineConfig({
       AUTH_URL: E2E_BASE_URL,
       AUTH_PASSKEY_DISABLED: "true",
       MAIL_REGISTRATION_ENABLED: "false",
+      AUTH_EMAIL_ALLOWLIST: E2E_EMAIL_ALLOWLIST,
       REQUIRE_AUTH_FOR_PUBLIC_CONTENT: "false",
       DEFAULT_LOCALE: "en",
       NEXT_PUBLIC_SENTRY_DSN: "",

@@ -432,6 +432,16 @@
         "description": "New user registration via email (Nodemailer) is currently {status}.",
         "note": "This setting is configured via the MAIL_REGISTRATION_ENABLED environment variable. Contact your system administrator to change this setting."
       },
+      "emailAllowlist": {
+        "title": "Sign-in allowlist",
+        "descriptionAll": "Every email address can sign in.",
+        "descriptionRestricted": "Only these email addresses can sign in, with any method. * matches any characters.",
+        "note": "This setting is configured via the AUTH_EMAIL_ALLOWLIST environment variable. Contact your system administrator to change this setting.",
+        "status": {
+          "all": "All allowed",
+          "restricted": "Restricted"
+        }
+      },
       "status": {
         "enabled": "Enabled",
         "disabled": "Disabled"

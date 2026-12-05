@@ -432,6 +432,16 @@
         "description": "Die Registrierung neuer Benutzer per E-Mail (Nodemailer) ist derzeit {status}.",
         "note": "Diese Einstellung wird über die Umgebungsvariable MAIL_REGISTRATION_ENABLED konfiguriert. Wende dich an den Systemadministrator, um diese Einstellung zu ändern."
       },
+      "emailAllowlist": {
+        "title": "Anmelde-Allowlist",
+        "descriptionAll": "Alle E-Mail-Adressen können sich anmelden.",
+        "descriptionRestricted": "Nur diese E-Mail-Adressen können sich anmelden, mit jeder Methode. * steht für beliebige Zeichen.",
+        "note": "Diese Einstellung wird über die Umgebungsvariable AUTH_EMAIL_ALLOWLIST konfiguriert. Wende dich an den Systemadministrator, um diese Einstellung zu ändern.",
+        "status": {
+          "all": "Alle erlaubt",
+          "restricted": "Eingeschränkt"
+        }
+      },
       "status": {
         "enabled": "Aktiviert",
         "disabled": "Deaktiviert"
