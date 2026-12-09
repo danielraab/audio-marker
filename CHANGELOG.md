@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-09
+
+### Changed
+
+- **Dependencies**: `@sentry/nextjs` 11.20.0, `recharts` 3.11.3, Docker base image Alpine 3.25 and `actions/setup-node` v7 (Dependabot PRs #49, #50, #51)
+
 ## [0.11.0] - 2026-12-05
 
 ### Fixed
