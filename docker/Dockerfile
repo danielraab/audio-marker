@@ -23,7 +23,7 @@ RUN \
 ##### AUDIOWAVEFORM BUILDER
 # Build audiowaveform from source since it's not available in Alpine repos
 
-FROM --platform=linux/amd64 alpine:3.24 AS audiowaveform-builder
+FROM --platform=linux/amd64 alpine:3.25 AS audiowaveform-builder
 RUN apk add --no-cache git make cmake gcc g++ libmad-dev libid3tag-dev libsndfile-dev \
     gd-dev boost-dev libgd libpng-dev zlib-dev
 RUN git clone https://github.com/bbc/audiowaveform.git /tmp/audiowaveform && \
