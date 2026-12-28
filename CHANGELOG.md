@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.3] - 2026-12-28
+
+### Changed
+
+- **Dependencies**: `next` 16.5.3, `@sentry/nextjs` 11.28.0, `next-intl` 4.17.4, `better-auth` and `@better-auth/passkey` 1.7.31, `@tiptap/*` 3.35.3, `@trpc/*` 11.37.2, `typescript` 7.1.2, `vite` 8.4.5, `@playwright/test` 1.66.1 and further minor/patch updates (Dependabot PRs #56, #57)
+
 ## [0.11.2] - 2026-12-21
 
 ### Changed
